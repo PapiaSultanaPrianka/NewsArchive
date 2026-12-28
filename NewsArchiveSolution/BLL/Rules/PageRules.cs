@@ -9,6 +9,8 @@ namespace BLL
 
         public static int Size(int pageSize) => Math.Clamp(pageSize, 1, MaxPageSize);
 
+        public static int Last(int total, int pageSize) => Math.Max(1, (total + pageSize - 1) / pageSize);
+
         public static IEnumerable<int> Links(int page, int totalPages)
         {
             return Enumerable.Range(page - 3, 7).Append(1).Append(totalPages)

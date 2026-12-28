@@ -27,6 +27,13 @@ namespace NewsArchive.Controllers
         {
             page = PageRules.Page(page);
             var data = articleService.GetPublished(CurrentLanguage, page, PageSize, out var total);
+            var lastPage = PageRules.Last(total, PageSize);
+            if (page > lastPage)
+            {
+                page = lastPage;
+                data = articleService.GetPublished(CurrentLanguage, page, PageSize, out total);
+            }
+
             SetArticleLookups(lookupService.Build(data, CurrentLanguage));
 
             ViewBag.Page = page;

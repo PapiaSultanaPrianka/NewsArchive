@@ -75,6 +75,25 @@ namespace NewsArchive.Tests.Integration
             Assert.Contains(oldest, await client.GetStringAsync("/?page=2"));
         }
 
+        [Theory]
+        [InlineData("en", "Latest news – page {0}", "No stories published yet")]
+        [InlineData("bn", "সর্বশেষ সংবাদ – পাতা {0}", "এখনো কোনো সংবাদ প্রকাশিত হয়নি")]
+        public async Task A_page_number_past_the_end_shows_the_last_page(string language, string title, string emptyMessage)
+        {
+            for (var i = 0; i < 10; i++) Story(NewTitle(), language);
+            var total = (int)AppFactory.Scalar("SELECT COUNT(*) FROM Articles WHERE StatusId = 3 AND LanguageCode = @language", ("@language", language))!;
+            var last = (total + 8) / 9;
+            var oldest = (string)AppFactory.Scalar("SELECT TOP 1 Title FROM Articles WHERE StatusId = 3 AND LanguageCode = @language ORDER BY PublishDate, ArticleId", ("@language", language))!;
+
+            var html = WebUtility.HtmlDecode(await Client(factory).GetStringAsync($"/?page=999&lang={language}"));
+
+            Assert.Contains(oldest, html);
+            Assert.Contains(string.Format(title, last), html);
+            Assert.Contains($"aria-current=\"page\">{last}</a>", html);
+            Assert.Matches($"<link rel=\"canonical\" href=\"[^\"]*/\\?page={last}[\"&]", html);
+            Assert.DoesNotContain(emptyMessage, html);
+        }
+
         [Fact]
         public async Task A_story_opens_at_its_canonical_address()
         {
