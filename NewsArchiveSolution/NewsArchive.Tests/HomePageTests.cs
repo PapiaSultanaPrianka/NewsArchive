@@ -1,13 +1,14 @@
 using System.Net;
-using Microsoft.AspNetCore.Mvc.Testing;
+using NewsArchive.Tests.Integration;
 
 namespace NewsArchive.Tests
 {
-    public class HomePageTests : IClassFixture<WebApplicationFactory<Program>>
+    [Collection("app")]
+    public class HomePageTests
     {
-        private readonly WebApplicationFactory<Program> factory;
+        private readonly AppFactory factory;
 
-        public HomePageTests(WebApplicationFactory<Program> factory)
+        public HomePageTests(AppFactory factory)
         {
             this.factory = factory;
         }
