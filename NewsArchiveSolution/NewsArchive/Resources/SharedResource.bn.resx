@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="All rights reserved." xml:space="preserve">
+    <value>সর্বস্বত্ব সংরক্ষিত।</value>
+  </data>
+  <data name="Dark" xml:space="preserve">
+    <value>ডার্ক</value>
+  </data>
+  <data name="Go to the homepage" xml:space="preserve">
+    <value>প্রথম পাতায় যান</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>প্রচ্ছদ</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>ভাষা</value>
+  </data>
+  <data name="Light" xml:space="preserve">
+    <value>লাইট</value>
+  </data>
+  <data name="Main" xml:space="preserve">
+    <value>প্রধান মেনু</value>
+  </data>
+  <data name="News Preserved. Stories Rediscovered." xml:space="preserve">
+    <value>সংবাদ সংরক্ষিত, গল্পের নতুন আবিষ্কার।</value>
+  </data>
+  <data name="Page not found" xml:space="preserve">
+    <value>পাতাটি পাওয়া যায়নি</value>
+  </data>
+  <data name="Skip to main content" xml:space="preserve">
+    <value>মূল কনটেন্টে যান</value>
+  </data>
+  <data name="Something went wrong" xml:space="preserve">
+    <value>কিছু একটা সমস্যা হয়েছে</value>
+  </data>
+  <data name="System" xml:space="preserve">
+    <value>সিস্টেম</value>
+  </data>
+  <data name="The page you are looking for has moved or no longer exists." xml:space="preserve">
+    <value>আপনি যে পাতাটি খুঁজছেন সেটি সরানো হয়েছে অথবা আর নেই।</value>
+  </data>
+  <data name="The project is set up and running." xml:space="preserve">
+    <value>প্রকল্পটি প্রস্তুত এবং চলছে।</value>
+  </data>
+  <data name="Theme" xml:space="preserve">
+    <value>থিম</value>
+  </data>
+  <data name="Toggle navigation" xml:space="preserve">
+    <value>মেনু খুলুন</value>
+  </data>
+  <data name="We couldn't load this page. Please try again in a moment." xml:space="preserve">
+    <value>পাতাটি লোড করা যায়নি। কিছুক্ষণ পর আবার চেষ্টা করুন।</value>
+  </data>
+  <data name="{0} home" xml:space="preserve">
+    <value>{0} প্রচ্ছদ</value>
+  </data>
+  <data name="The Meridian Newsfolio publishes news from Bangladesh and around the world, in English and Bangla." xml:space="preserve">
+    <value>দ্য মেরিডিয়ান নিউজফোলিও বাংলাদেশ ও বিশ্বের সংবাদ ইংরেজি ও বাংলায় প্রকাশ করে।</value>
+  </data>
+</root>

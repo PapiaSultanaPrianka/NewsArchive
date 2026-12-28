@@ -1,12 +1,12 @@
 # The Meridian Newsfolio
 
-The starting structure of a news site built with ASP.NET Core MVC on .NET 10, Entity Framework Core and SQL Server, in three layers. It holds the project setup, the database model and a home page.
+The starting structure of a news site built with ASP.NET Core MVC on .NET 10, Entity Framework Core and SQL Server, in three layers. It holds the project setup, the database model, the site layout in English and Bangla and a home page.
 
 ## Structure
 
 | Folder | Holds |
 |---|---|
-| `NewsArchiveSolution/NewsArchive` | Web project: controllers, views, settings |
+| `NewsArchiveSolution/NewsArchive` | Web project: controllers, views, styles, translations, settings |
 | `NewsArchiveSolution/BLL` | Business logic layer |
 | `NewsArchiveSolution/DAL` | Data access layer: the database context, 6 entities, one migration and image storage on disk |
 | `NewsArchiveSolution/NewsArchive.Tests` | Tests |
@@ -31,6 +31,10 @@ dotnet run --project NewsArchive --launch-profile http
 ```
 
 The site opens at `http://localhost:5096`.
+
+The **https** profile opens `https://localhost:7240` instead. It needs the .NET development certificate: run `dotnet dev-certs https --trust` once.
+
+The web fonts and icons load from Google Fonts and jsDelivr, so they need an internet connection.
 
 ## Test
 

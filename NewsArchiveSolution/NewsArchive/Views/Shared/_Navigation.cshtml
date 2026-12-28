@@ -1,0 +1,56 @@
+@using Microsoft.Extensions.Options
+@inject IOptions<SiteOptions> SiteConfig
+
+@{
+    var site = SiteConfig.Value;
+    var lang = UiLanguage.Current;
+    var isHome = Context.Request.Path.Value is null or "" or "/";
+}
+
+<div class="topbar">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2 py-2">
+        <time datetime="@BLL.SiteClock.Now.ToString("yyyy-MM-dd")">@BLL.SiteClock.Now.ToString("dddd, d MMMM yyyy")</time>
+        <div class="d-flex flex-wrap align-items-center gap-3">
+            <nav class="lang-switch" aria-label="@L["Language"]">
+                @foreach (var code in AppLanguages.All)
+                {
+                    <a href="@UiLanguage.SwitchUrl(Context.Request, code)" hreflang="@code" lang="@code" class="@(code == lang ? "active" : "")" aria-current="@(code == lang ? "true" : null)">@AppLanguages.NativeName(code)</a>
+                }
+            </nav>
+            <div class="btn-group theme-switch" role="group" aria-label="@L["Theme"]">
+                <button type="button" class="btn" data-theme-value="light" title="@L["Light"]" aria-label="@L["Light"]"><i class="bi bi-sun"></i></button>
+                <button type="button" class="btn" data-theme-value="dark" title="@L["Dark"]" aria-label="@L["Dark"]"><i class="bi bi-moon-stars"></i></button>
+                <button type="button" class="btn" data-theme-value="system" title="@L["System"]" aria-label="@L["System"]"><i class="bi bi-circle-half"></i></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<header class="masthead">
+    <div class="masthead-art" aria-hidden="true">@await Html.PartialAsync("_Globe", "globe-masthead")</div>
+    <div class="container masthead-inner d-flex flex-column flex-md-row align-items-center justify-content-between gap-3 py-3">
+        <a class="brand" href="@SeoUrls.Page("/")" aria-label="@L["{0} home", site.Name]">
+            <img class="brand-logo brand-logo-light" src="~/images/brand/logo-mark-ink.svg" width="60" height="51" alt="" />
+            <img class="brand-logo brand-logo-dark" src="~/images/brand/logo-mark-light.svg" width="60" height="51" alt="" />
+            <span class="brand-text">
+                <span class="brand-the">THE</span>
+                <span class="brand-name">MERIDIAN</span>
+                <span class="brand-sub">NEWSFOLIO</span>
+                <span class="brand-tagline d-none d-md-block">@L[site.Tagline]</span>
+            </span>
+        </a>
+    </div>
+</header>
+
+<nav class="sitenav navbar navbar-expand-lg py-0" aria-label="@L["Main"]">
+    <div class="container">
+        <button class="navbar-toggler my-2" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="@L["Toggle navigation"]">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link @(isHome ? "active" : "")" href="@SeoUrls.Page("/")">@L["Home"]</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
