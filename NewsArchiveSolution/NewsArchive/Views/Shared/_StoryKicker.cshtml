@@ -1,0 +1,6 @@
+@model BLL.DTOs.ArticleDTO
+
+@if (ViewBag.SectionNames is Dictionary<int, string> sections && sections.TryGetValue(Model.CategoryId, out var name))
+{
+    <span class="kicker">@name</span>
+}

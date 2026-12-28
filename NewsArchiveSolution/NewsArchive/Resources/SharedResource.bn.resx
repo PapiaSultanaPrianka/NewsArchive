@@ -15,6 +15,18 @@
   <data name="All rights reserved." xml:space="preserve">
     <value>সর্বস্বত্ব সংরক্ষিত।</value>
   </data>
+  <data name="Breadcrumb" xml:space="preserve">
+    <value>অবস্থান</value>
+  </data>
+  <data name="By" xml:space="preserve">
+    <value>লিখেছেন</value>
+  </data>
+  <data name="Check back soon for the latest reporting." xml:space="preserve">
+    <value>সর্বশেষ সংবাদের জন্য শিগগির আবার দেখুন।</value>
+  </data>
+  <data name="Copy link" xml:space="preserve">
+    <value>লিংক কপি করুন</value>
+  </data>
   <data name="Dark" xml:space="preserve">
     <value>ডার্ক</value>
   </data>
@@ -27,17 +39,41 @@
   <data name="Language" xml:space="preserve">
     <value>ভাষা</value>
   </data>
+  <data name="Latest news" xml:space="preserve">
+    <value>সর্বশেষ সংবাদ</value>
+  </data>
+  <data name="Latest news – page {0}" xml:space="preserve">
+    <value>সর্বশেষ সংবাদ – পাতা {0}</value>
+  </data>
   <data name="Light" xml:space="preserve">
     <value>লাইট</value>
   </data>
   <data name="Main" xml:space="preserve">
     <value>প্রধান মেনু</value>
   </data>
+  <data name="More stories" xml:space="preserve">
+    <value>আরও সংবাদ</value>
+  </data>
+  <data name="News" xml:space="preserve">
+    <value>সংবাদ</value>
+  </data>
   <data name="News Preserved. Stories Rediscovered." xml:space="preserve">
     <value>সংবাদ সংরক্ষিত, গল্পের নতুন আবিষ্কার।</value>
   </data>
+  <data name="No stories published yet" xml:space="preserve">
+    <value>এখনো কোনো সংবাদ প্রকাশিত হয়নি</value>
+  </data>
   <data name="Page not found" xml:space="preserve">
     <value>পাতাটি পাওয়া যায়নি</value>
+  </data>
+  <data name="Pages" xml:space="preserve">
+    <value>পাতা</value>
+  </data>
+  <data name="Share on {0}" xml:space="preserve">
+    <value>{0}-এ শেয়ার করুন</value>
+  </data>
+  <data name="Share this article" xml:space="preserve">
+    <value>সংবাদটি শেয়ার করুন</value>
   </data>
   <data name="Skip to main content" xml:space="preserve">
     <value>মূল কনটেন্টে যান</value>
@@ -45,14 +81,14 @@
   <data name="Something went wrong" xml:space="preserve">
     <value>কিছু একটা সমস্যা হয়েছে</value>
   </data>
+  <data name="Staff reporter" xml:space="preserve">
+    <value>নিজস্ব প্রতিবেদক</value>
+  </data>
   <data name="System" xml:space="preserve">
     <value>সিস্টেম</value>
   </data>
   <data name="The page you are looking for has moved or no longer exists." xml:space="preserve">
     <value>আপনি যে পাতাটি খুঁজছেন সেটি সরানো হয়েছে অথবা আর নেই।</value>
-  </data>
-  <data name="The project is set up and running." xml:space="preserve">
-    <value>প্রকল্পটি প্রস্তুত এবং চলছে।</value>
   </data>
   <data name="Theme" xml:space="preserve">
     <value>থিম</value>
@@ -60,11 +96,17 @@
   <data name="Toggle navigation" xml:space="preserve">
     <value>মেনু খুলুন</value>
   </data>
+  <data name="Top stories" xml:space="preserve">
+    <value>প্রধান সংবাদ</value>
+  </data>
   <data name="We couldn't load this page. Please try again in a moment." xml:space="preserve">
     <value>পাতাটি লোড করা যায়নি। কিছুক্ষণ পর আবার চেষ্টা করুন।</value>
   </data>
   <data name="{0} home" xml:space="preserve">
     <value>{0} প্রচ্ছদ</value>
+  </data>
+  <data name="{0} min read" xml:space="preserve">
+    <value>{0} মিনিটে পড়ুন</value>
   </data>
   <data name="The Meridian Newsfolio publishes news from Bangladesh and around the world, in English and Bangla." xml:space="preserve">
     <value>দ্য মেরিডিয়ান নিউজফোলিও বাংলাদেশ ও বিশ্বের সংবাদ ইংরেজি ও বাংলায় প্রকাশ করে।</value>

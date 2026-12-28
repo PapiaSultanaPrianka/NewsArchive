@@ -28,6 +28,12 @@ namespace NewsArchive.Seo
             }
         }
 
+        public static string ArticlePath(int id, string? slug) =>
+            string.IsNullOrEmpty(slug) ? $"/news/{id}" : $"/news/{id}/{Uri.EscapeDataString(slug)}";
+
+        public static string Article(BLL.DTOs.ArticleDTO article) =>
+            UiLanguage.WithLanguage(ArticlePath(article.ArticleId, article.Slug), article.LanguageCode);
+
         public static string Page(string path) => UiLanguage.WithLanguage(path, UiLanguage.Current);
 
         public string? Image(string? path)

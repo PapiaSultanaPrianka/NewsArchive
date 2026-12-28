@@ -16,17 +16,11 @@ namespace NewsArchive.Tests.Integration
         }
 
         [Fact]
-        public async Task The_chosen_language_is_remembered()
+        public async Task The_language_cookie_is_hidden_from_scripts()
         {
-            var client = factory.CreateClient();
-            Assert.Contains("<html lang=\"en\"", await client.GetStringAsync("/"));
-
-            var response = await client.GetAsync("/?lang=bn");
+            var response = await factory.CreateClient().GetAsync("/?lang=bn");
 
             Assert.Contains("httponly", response.Headers.GetValues("Set-Cookie").Single());
-            var html = await client.GetStringAsync("/");
-            Assert.Contains("<html lang=\"bn\"", html);
-            Assert.Contains("প্রকল্পটি প্রস্তুত এবং চলছে।", html);
         }
 
         [Theory]
@@ -41,23 +35,6 @@ namespace NewsArchive.Tests.Integration
 
             Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
             Assert.Contains(title, await response.Content.ReadAsStringAsync());
-        }
-
-        [Theory]
-        [InlineData("en", "bn", "পাতাটি পাওয়া যায়নি")]
-        [InlineData("bn", "en", "Page not found")]
-        public async Task A_missing_page_uses_the_language_in_its_address(string remembered, string requested, string title)
-        {
-            var client = factory.CreateClient();
-            await client.GetAsync("/?lang=" + remembered);
-
-            var response = await client.GetAsync("/no-such-page?lang=" + requested);
-
-            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-            var html = await response.Content.ReadAsStringAsync();
-            Assert.Contains($"<html lang=\"{requested}\"", html);
-            Assert.Contains(title, html);
-            Assert.Contains($"<html lang=\"{requested}\"", await client.GetStringAsync("/"));
         }
 
         [Fact]

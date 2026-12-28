@@ -1,5 +1,7 @@
 using DAL.EF;
+using DAL.EF.Tables;
 using DAL.Interfaces;
+using DAL.Repos;
 
 namespace DAL
 {
@@ -13,5 +15,11 @@ namespace DAL
         }
 
         public bool CanConnect() => db.Database.CanConnect();
+
+        public IArticleRepository GetArticleRepository() => new ArticleRepo(db);
+
+        public IRepository<Category> GetCategoryRepository() => new Repository<Category>(db);
+
+        public IUserRepository GetUserRepository() => new UserRepo(db);
     }
 }

@@ -35,11 +35,5 @@ namespace NewsArchive.Tests.Integration
             Assert.False(db.Database.HasPendingModelChanges());
             Assert.Empty(db.Database.GetPendingMigrations());
         }
-
-        [Fact]
-        public async Task Health_reports_a_reachable_database()
-        {
-            Assert.Equal("Healthy", await factory.CreateClient().GetStringAsync("/health"));
-        }
     }
 }

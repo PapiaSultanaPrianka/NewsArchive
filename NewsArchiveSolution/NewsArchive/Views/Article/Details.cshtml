@@ -1,0 +1,87 @@
+@model BLL.DTOs.ArticleDTO
+@inject SeoUrls Urls
+
+@{
+    var lang = UiLanguage.Current;
+    var sections = ViewBag.SectionNames as Dictionary<int, string>;
+    var sectionName = sections != null && sections.TryGetValue(Model.CategoryId, out var section) ? section : L["News"].Value;
+    var author = ViewBag.Author as BLL.DTOs.UserDTO;
+    var authorName = author?.Name ?? L["Staff reporter"].Value;
+
+    var path = SeoUrls.Article(Model);
+    var absoluteUrl = Urls.Absolute(path);
+    var image = Urls.Image(Model.ImagePath);
+    var wordCount = Model.Content.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length;
+    var readingMinutes = Math.Max(1, (int)Math.Round(wordCount / 220.0));
+
+    var meta = ViewData.Meta();
+    meta.Title = Model.Title;
+    meta.Description = Model.Summary;
+    meta.CanonicalPath = path;
+    meta.ContentLanguage = Model.LanguageCode;
+    meta.Image = image;
+    meta.Type = "article";
+    meta.PublishedTime = Model.PublishDate;
+    meta.Section = sectionName;
+    meta.Author = authorName;
+
+    var shareUrl = Uri.EscapeDataString(absoluteUrl);
+    var shareText = Uri.EscapeDataString(Model.Title);
+}
+
+<div class="container py-4 py-lg-5">
+    <nav class="crumbs" aria-label="@L["Breadcrumb"]">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="@SeoUrls.Page("/")">@L["Home"]</a></li>
+            <li class="breadcrumb-item active text-truncate" aria-current="page" style="max-width: 32rem;" lang="@Model.LanguageCode">@Model.Title</li>
+        </ol>
+    </nav>
+
+    <article class="article-page">
+        <header class="article-header" lang="@Model.LanguageCode">
+            <span class="kicker" lang="@lang">@sectionName</span>
+            <h1 class="article-title">@Model.Title</h1>
+            <p class="article-standfirst">@Model.Summary</p>
+        </header>
+
+        <div class="byline">
+            @await Html.PartialAsync("_Avatar", (authorName, author?.AvatarPath, "avatar-md"))
+            <div>
+                <div>@L["By"] <strong>@authorName</strong></div>
+                <div>
+                    <time datetime="@BLL.SiteClock.ToUtc(Model.PublishDate).ToString("yyyy-MM-ddTHH:mm:ssZ")">@Model.PublishDate.ToString("d MMMM yyyy, h:mm tt")</time>
+                    <span class="sep">&bull;</span><span>@L["{0} min read", readingMinutes]</span>
+                </div>
+            </div>
+            <div class="share" aria-label="@L["Share this article"]">
+                <a href="https://www.linkedin.com/sharing/share-offsite/?url=@shareUrl" target="_blank" rel="noopener" aria-label="@L["Share on {0}", "LinkedIn"]"><i class="bi bi-linkedin"></i></a>
+                <a href="https://twitter.com/intent/tweet?url=@shareUrl&text=@shareText" target="_blank" rel="noopener" aria-label="@L["Share on {0}", "X"]"><i class="bi bi-twitter-x"></i></a>
+                <a href="https://www.facebook.com/sharer/sharer.php?u=@shareUrl" target="_blank" rel="noopener" aria-label="@L["Share on {0}", "Facebook"]"><i class="bi bi-facebook"></i></a>
+                <a href="https://wa.me/?text=@shareText%20@shareUrl" target="_blank" rel="noopener" aria-label="@L["Share on {0}", "WhatsApp"]"><i class="bi bi-whatsapp"></i></a>
+                <button type="button" data-copy-link="@absoluteUrl" aria-label="@L["Copy link"]"><i class="bi bi-link-45deg"></i></button>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(Model.ImagePath))
+        {
+            <figure class="article-figure">
+                <div class="story-media">
+                    @if (image != null)
+                    {
+                        <img src="@image" alt="@Model.Title" width="1200" height="675" fetchpriority="high" />
+                    }
+                    else
+                    {
+                        <span class="placeholder-icon" aria-hidden="true"><i class="bi bi-newspaper"></i></span>
+                    }
+                </div>
+            </figure>
+        }
+
+        <div class="article-body" lang="@Model.LanguageCode" data-article-body>
+            @NewsArchive.Content.ArticleRenderer.Render(Model.Content)
+        </div>
+    </article>
+</div>
+
+<div class="read-progress" data-read-progress aria-hidden="true"><span></span></div>

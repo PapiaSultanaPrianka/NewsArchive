@@ -1,4 +1,5 @@
 using BLL.Interfaces;
+using BLL.Mapping;
 using BLL.Services;
 using DAL;
 using Microsoft.Extensions.DependencyInjection;
@@ -10,7 +11,11 @@ namespace BLL
         public static IServiceCollection AddBusinessLayer(this IServiceCollection services, string connectionString, Func<IServiceProvider, string> fileRoot)
         {
             services.AddDataLayer(connectionString, fileRoot);
+            services.AddAutoMapper(typeof(MappingProfile));
 
+            services.AddScoped<IArticleService, ArticleService>();
+            services.AddScoped<IArticleLookupService, ArticleLookupService>();
+            services.AddScoped<IUserService, UserService>();
             services.AddScoped<IMediaService, MediaService>();
             services.AddScoped<ISystemService, SystemService>();
 

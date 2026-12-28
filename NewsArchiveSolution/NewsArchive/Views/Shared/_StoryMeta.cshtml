@@ -1,0 +1,9 @@
+@model BLL.DTOs.ArticleDTO
+
+<div class="meta">
+    @if (ViewBag.AuthorNames is Dictionary<int, string> authors && authors.TryGetValue(Model.AuthorId, out var author))
+    {
+        <span>@L["By"] @author</span><span class="sep">&bull;</span>
+    }
+    <time datetime="@Model.PublishDate.ToString("yyyy-MM-ddTHH:mm")">@Model.PublishDate.ToString("MMM d, yyyy")</time>
+</div>
