@@ -87,7 +87,6 @@ if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler("/error/500");
     app.UseHsts();
 }
-app.UseStatusCodePagesWithReExecute("/error/{0}");
 app.UseResponseCompression();
 
 var contentSecurityPolicy = string.Join("; ", new[]
@@ -131,6 +130,7 @@ app.UseStaticFiles(new StaticFileOptions
     }
 });
 app.UseRequestLocalization();
+app.UseStatusCodePagesWithReExecute("/error/{0}");
 
 app.Use(async (context, next) =>
 {

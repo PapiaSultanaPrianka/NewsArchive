@@ -43,6 +43,23 @@ namespace NewsArchive.Tests.Integration
             Assert.Contains(title, await response.Content.ReadAsStringAsync());
         }
 
+        [Theory]
+        [InlineData("en", "bn", "পাতাটি পাওয়া যায়নি")]
+        [InlineData("bn", "en", "Page not found")]
+        public async Task A_missing_page_uses_the_language_in_its_address(string remembered, string requested, string title)
+        {
+            var client = factory.CreateClient();
+            await client.GetAsync("/?lang=" + remembered);
+
+            var response = await client.GetAsync("/no-such-page?lang=" + requested);
+
+            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+            var html = await response.Content.ReadAsStringAsync();
+            Assert.Contains($"<html lang=\"{requested}\"", html);
+            Assert.Contains(title, html);
+            Assert.Contains($"<html lang=\"{requested}\"", await client.GetStringAsync("/"));
+        }
+
         [Fact]
         public async Task Every_address_in_the_layout_opens()
         {
