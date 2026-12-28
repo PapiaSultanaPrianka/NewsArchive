@@ -7,7 +7,7 @@ var connectionString = builder.Configuration.GetConnectionString("DbConn")
     ?? throw new InvalidOperationException("Connection string 'DbConn' is not configured.");
 
 builder.Services.AddControllersWithViews();
-builder.Services.AddBusinessLayer(connectionString);
+builder.Services.AddBusinessLayer(connectionString, services => services.GetRequiredService<IWebHostEnvironment>().WebRootPath);
 builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database");
 
 var app = builder.Build();

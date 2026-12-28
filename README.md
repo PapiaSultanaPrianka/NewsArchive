@@ -8,7 +8,7 @@ The starting structure of a news site built with ASP.NET Core MVC on .NET 10, En
 |---|---|
 | `NewsArchiveSolution/NewsArchive` | Web project: controllers, views, settings |
 | `NewsArchiveSolution/BLL` | Business logic layer |
-| `NewsArchiveSolution/DAL` | Data access layer: the database context, 6 entities and one migration |
+| `NewsArchiveSolution/DAL` | Data access layer: the database context, 6 entities, one migration and image storage on disk |
 | `NewsArchiveSolution/NewsArchive.Tests` | Tests |
 
 The web project uses the BLL, and the BLL uses the DAL.

@@ -7,10 +7,11 @@ namespace BLL
 {
     public static class BusinessLayerServices
     {
-        public static IServiceCollection AddBusinessLayer(this IServiceCollection services, string connectionString)
+        public static IServiceCollection AddBusinessLayer(this IServiceCollection services, string connectionString, Func<IServiceProvider, string> fileRoot)
         {
-            services.AddDataLayer(connectionString);
+            services.AddDataLayer(connectionString, fileRoot);
 
+            services.AddScoped<IMediaService, MediaService>();
             services.AddScoped<ISystemService, SystemService>();
 
             return services;

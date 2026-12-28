@@ -26,6 +26,9 @@ coverage*/
 appsettings.*.local.json
 *.pfx
 
+# User uploads (generated at runtime)
+NewsArchiveSolution/NewsArchive/wwwroot/uploads/
+
 # OS
 Thumbs.db
 .DS_Store
