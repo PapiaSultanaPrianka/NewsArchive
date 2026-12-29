@@ -159,6 +159,27 @@ namespace NewsArchive.Tests.Integration
             }
         }
 
+        [Theory]
+        [InlineData("/error/0")]
+        [InlineData("/error/200")]
+        [InlineData("/error/1000")]
+        public async Task An_error_address_without_an_error_code_is_not_found(string address)
+        {
+            Assert.Equal(HttpStatusCode.NotFound, (await factory.CreateClient().GetAsync(address)).StatusCode);
+        }
+
+        [Fact]
+        public async Task An_unreadable_form_keeps_the_status_code_of_the_error()
+        {
+            async Task<HttpStatusCode> Send(string form) =>
+                (await factory.CreateClient().PostAsync("/no-such-page", new StringContent(form, System.Text.Encoding.UTF8, "application/x-www-form-urlencoded"))).StatusCode;
+
+            var expected = await Send("Name=ab");
+
+            Assert.InRange((int)expected, 400, 499);
+            Assert.Equal(expected, await Send("Name=a%00b"));
+        }
+
         [Fact]
         public async Task Health_reports_a_reachable_database()
         {
