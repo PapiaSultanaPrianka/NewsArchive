@@ -492,4 +492,16 @@
   <data name="{0} stories you have read." xml:space="preserve">
     <value>আপনি {0}টি সংবাদ পড়েছেন।</value>
   </data>
+  <data name="Click an account to fill in the email and password, then press Sign in." xml:space="preserve">
+    <value>একটি অ্যাকাউন্টে ক্লিক করলে ইমেইল ও পাসওয়ার্ড বসে যাবে, তারপর লগ-ইন চাপুন।</value>
+  </data>
+  <data name="Demo site: the stories shown here are sample content and are not real news." xml:space="preserve">
+    <value>ডেমো সাইট: এখানে দেখানো সংবাদগুলো নমুনা কনটেন্ট, বাস্তব সংবাদ নয়।</value>
+  </data>
+  <data name="Demo {0}" xml:space="preserve">
+    <value>ডেমো {0}</value>
+  </data>
+  <data name="Try a demo account" xml:space="preserve">
+    <value>ডেমো অ্যাকাউন্ট দিয়ে দেখুন</value>
+  </data>
 </root>

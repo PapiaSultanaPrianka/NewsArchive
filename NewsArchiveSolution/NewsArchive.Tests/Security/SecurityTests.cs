@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 using BLL.DTOs;
 using BLL.Interfaces;
 using Microsoft.AspNetCore.Http;
@@ -158,6 +159,43 @@ namespace NewsArchive.Tests.Security
             Assert.DoesNotContain("<script", html);
             Assert.DoesNotContain("javascript:", html);
             Assert.Contains("rel=\"nofollow noopener noreferrer\"", html);
+        }
+
+        [Fact]
+        public void Base_settings_never_publish_demo_logins()
+        {
+            Assert.True(SettingsAreClean());
+        }
+
+        private static string SolutionFolder([System.Runtime.CompilerServices.CallerFilePath] string thisFile = "")
+        {
+            var dir = new FileInfo(thisFile).Directory;
+            while (dir != null && !File.Exists(Path.Combine(dir.FullName, "NewsArchive", "appsettings.json")))
+                dir = dir.Parent;
+            return dir!.FullName;
+        }
+
+        private static bool SettingsAreClean()
+        {
+            using var json = JsonDocument.Parse(File.ReadAllText(Path.Combine(SolutionFolder(), "NewsArchive", "appsettings.json")));
+            var site = json.RootElement.GetProperty("Site");
+
+            return !site.GetProperty("ShowDemoNotice").GetBoolean() && site.GetProperty("DemoAccounts").GetArrayLength() == 0;
+        }
+
+        [Fact]
+        public void Sample_accounts_have_their_own_strong_password_hash()
+        {
+            var root = SolutionFolder();
+            using var json = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "NewsArchive", "appsettings.Development.json")));
+            var password = json.RootElement.GetProperty("Site").GetProperty("DemoAccounts")[0].GetProperty("Password").GetString()!;
+            var users = File.ReadAllLines(Path.Combine(root, "..", "database", "sample-data.sql")).Where(l => l.StartsWith("INSERT INTO [Users]", StringComparison.Ordinal)).ToList();
+
+            var hashes = users.Select(l => System.Text.RegularExpressions.Regex.Match(l, @"'(PBKDF2\$[^']+)'").Groups[1].Value).ToList();
+
+            Assert.Equal(6, users.Count);
+            Assert.Equal(6, hashes.Select(h => h.Split('$')[2]).Distinct().Count());
+            Assert.All(hashes, h => Assert.True(BLL.Security.PasswordHasher.Verify(password, h, out var weak) && !weak));
         }
 
         private sealed class TestSession : ISession

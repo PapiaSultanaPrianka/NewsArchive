@@ -11,5 +11,18 @@ namespace NewsArchive.Seo
         public string BaseUrl { get; set; } = string.Empty;
 
         public string DefaultImage { get; set; } = "/images/brand/og-default.png";
+
+        public bool ShowDemoNotice { get; set; }
+
+        public DemoAccount[] DemoAccounts { get; set; } = Array.Empty<DemoAccount>();
+    }
+
+    public class DemoAccount
+    {
+        public string Role { get; set; } = string.Empty;
+
+        public string Email { get; set; } = string.Empty;
+
+        public string Password { get; set; } = string.Empty;
     }
 }

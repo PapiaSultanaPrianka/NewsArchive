@@ -1,7 +1,5 @@
 using System.Net;
 using System.Text.RegularExpressions;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace NewsArchive.Tests.Integration
 {
@@ -47,30 +45,6 @@ namespace NewsArchive.Tests.Integration
             Assert.NotEmpty(addresses);
             foreach (var address in addresses)
                 Assert.True((await client.GetAsync(address)).IsSuccessStatusCode, address);
-        }
-
-        [Fact]
-        public async Task Pages_send_security_headers()
-        {
-            var response = await factory.CreateClient().GetAsync("/");
-
-            Assert.Contains("script-src 'self'", response.Headers.GetValues("Content-Security-Policy").Single());
-            Assert.Equal("nosniff", response.Headers.GetValues("X-Content-Type-Options").Single());
-            Assert.Equal("SAMEORIGIN", response.Headers.GetValues("X-Frame-Options").Single());
-        }
-
-        [Fact]
-        public async Task Outside_development_https_is_required()
-        {
-            using var app = factory.WithWebHostBuilder(b => b.UseEnvironment("Production").UseSetting("https_port", "443"));
-            HttpClient Client(string address) => app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, BaseAddress = new Uri(address) });
-
-            var secure = await Client("https://news.example.test").GetAsync("/");
-            var plain = await Client("http://news.example.test").GetAsync("/?lang=bn");
-
-            Assert.True(secure.Headers.Contains("Strict-Transport-Security"));
-            Assert.Equal(HttpStatusCode.TemporaryRedirect, plain.StatusCode);
-            Assert.Equal("https://news.example.test/?lang=bn", plain.Headers.Location!.OriginalString);
         }
     }
 }

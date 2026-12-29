@@ -1,0 +1,44 @@
+@model BLL.DTOs.ArticleDTO
+@{
+    Layout = null;
+    var bangla = Model.LanguageCode == AppLanguages.Bangla;
+}
+<!doctype html>
+<html lang="@Model.LanguageCode">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>@Model.Title | The Meridian Newsfolio</title>
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <style>
+        :root { color-scheme: light dark; --paper: #fbfaf7; --ink: #121212; --muted: #5c5c5c; --accent: #c8102e; --card: #ffffff; --line: #e7e4dd; }
+        @@media (prefers-color-scheme: dark) { :root { --paper: #121212; --ink: #f2f2f2; --muted: #a3a3a3; --accent: #ff4d5e; --card: #181818; --line: #2a2a2a; } }
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 16px; background: var(--paper); color: var(--ink); font-family: Georgia, "Noto Serif Bengali", serif; line-height: 1.7; }
+        main { max-width: 720px; margin: 0 auto; }
+        img { max-width: 100%; height: auto; }
+        h1 { font-size: 1.9rem; line-height: 1.25; }
+        .note { background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--accent); border-radius: 10px; padding: 16px; font-family: system-ui, "Noto Sans Bengali", sans-serif; }
+        .note p { margin: 0 0 8px; }
+        .muted { color: var(--muted); }
+        button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 6px; background: var(--accent); color: #fff; font: 600 1rem system-ui, sans-serif; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <main>
+        <div class="note" lang="@Model.LanguageCode" data-saved-at="@DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture)">
+            <p><strong data-saved-age>@(bangla ? "সংরক্ষিত কপি" : "Saved copy")</strong></p>
+            <p class="muted">@(bangla ? "আপনি অফলাইনে আছেন। এর পরে লেখাটি বদলে থাকতে পারে।" : "You are offline. The story may have changed since then.")</p>
+            <button type="button" id="retry">@(bangla ? "আবার চেষ্টা করুন" : "Try again")</button>
+        </div>
+        <article>
+            <h1>@Model.Title</h1>
+            <p class="muted">@Model.PublishDate.ToString("d MMMM yyyy", System.Globalization.CultureInfo.GetCultureInfo(Model.LanguageCode))</p>
+            <p><strong>@Model.Summary</strong></p>
+            @NewsArchive.Content.ArticleRenderer.Render(Model.Content)
+        </article>
+    </main>
+    <script src="/js/offline.js"></script>
+</body>
+</html>

@@ -73,5 +73,13 @@ namespace NewsArchive.Controllers
                 logger.LogError(ex, "Reading history was not saved for story {ArticleId}.", articleId);
             }
         }
+
+        [HttpGet("news/{id:int}/saved")]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        public IActionResult Saved(int id)
+        {
+            var article = articleService.GetPublished(id);
+            return article == null ? NotFound() : View(article);
+        }
     }
 }

@@ -198,7 +198,9 @@ app.UseStaticFiles(new StaticFileOptions
     OnPrepareResponse = context =>
     {
         var headers = context.Context.Response.Headers;
-        if (context.Context.Request.Query.ContainsKey("v"))
+        if (context.Context.Request.Path == "/sw.js")
+            headers.CacheControl = "no-cache";
+        else if (context.Context.Request.Query.ContainsKey("v"))
             headers.CacheControl = "public, max-age=31536000, immutable";
         else if (context.Context.Request.Path.StartsWithSegments("/images") || context.Context.Request.Path.StartsWithSegments("/uploads"))
             headers.CacheControl = "public, max-age=86400";

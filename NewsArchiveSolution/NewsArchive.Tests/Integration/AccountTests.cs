@@ -49,12 +49,16 @@ namespace NewsArchive.Tests.Integration
         [Fact]
         public async Task Pages_send_security_headers()
         {
-            var response = await Client(factory).GetAsync("/Auth/Login");
+            var home = await Client(factory).GetAsync("/");
+            var signIn = await Client(factory).GetAsync("/Auth/Login");
 
-            Assert.Contains("script-src 'self'", response.Headers.GetValues("Content-Security-Policy").Single());
-            Assert.Equal("nosniff", response.Headers.GetValues("X-Content-Type-Options").Single());
-            Assert.Equal("SAMEORIGIN", response.Headers.GetValues("X-Frame-Options").Single());
-            Assert.True(response.Headers.CacheControl!.NoStore);
+            Assert.All(new[] { home, signIn }, response =>
+            {
+                Assert.Contains("script-src 'self'", response.Headers.GetValues("Content-Security-Policy").Single());
+                Assert.Equal("nosniff", response.Headers.GetValues("X-Content-Type-Options").Single());
+                Assert.Equal("SAMEORIGIN", response.Headers.GetValues("X-Frame-Options").Single());
+            });
+            Assert.True(signIn.Headers.CacheControl!.NoStore);
         }
 
         [Fact]
@@ -64,9 +68,12 @@ namespace NewsArchive.Tests.Integration
             var client = app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, BaseAddress = new Uri("https://news.example.test") });
 
             var response = await client.GetAsync("/Auth/Login");
+            var html = await response.Content.ReadAsStringAsync();
 
             Assert.True(response.Headers.Contains("Strict-Transport-Security"));
             Assert.Contains("secure", response.Headers.GetValues("Set-Cookie").First(c => c.StartsWith("Meridian.Antiforgery", StringComparison.Ordinal)));
+            Assert.DoesNotContain("data-demo-password", html);
+            Assert.DoesNotContain("demo-notice", html);
             Assert.IsType<DisabledEmailSender>(app.Services.GetRequiredService<AccountNoticeSenderCreator>().CreateSender());
         }
 
@@ -82,10 +89,19 @@ namespace NewsArchive.Tests.Integration
             using var app = factory.WithWebHostBuilder(b => b.UseEnvironment("Production").UseSetting("https_port", "443"));
             var client = app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, BaseAddress = new Uri("http://news.example.test") });
 
-            var response = await client.GetAsync("/Auth/Login");
+            var response = await client.GetAsync("/Auth/Login?lang=bn");
 
             Assert.Equal(HttpStatusCode.TemporaryRedirect, response.StatusCode);
-            Assert.Equal("https://news.example.test/Auth/Login", response.Headers.Location!.OriginalString);
+            Assert.Equal("https://news.example.test/Auth/Login?lang=bn", response.Headers.Location!.OriginalString);
+        }
+
+        [Fact]
+        public async Task Development_sign_in_page_offers_demo_accounts()
+        {
+            var html = await Client(factory).GetStringAsync("/Auth/Login");
+
+            Assert.Contains("data-demo-password", html);
+            Assert.Contains("demo-notice", html);
         }
 
         [Fact]
@@ -93,10 +109,12 @@ namespace NewsArchive.Tests.Integration
         {
             var reader = await NewAccount(factory);
             Assert.Contains("action=\"/Auth/Logout\"", await reader.Client.GetStringAsync("/"));
+            Assert.Equal(HttpStatusCode.OK, (await reader.Client.GetAsync("/bookmarks")).StatusCode);
 
             await Post(reader.Client, "/Auth/Logout", new());
 
             Assert.DoesNotContain("action=\"/Auth/Logout\"", await reader.Client.GetStringAsync("/"));
+            Assert.Contains("/Auth/Login", (await reader.Client.GetAsync("/bookmarks")).Headers.Location!.OriginalString);
         }
 
         [Fact]

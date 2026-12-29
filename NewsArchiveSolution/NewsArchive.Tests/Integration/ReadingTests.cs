@@ -111,16 +111,18 @@ namespace NewsArchive.Tests.Integration
             Assert.Contains(title, html);
             Assert.Contains("Story Author", html);
             Assert.Contains("Section ", html);
+            Assert.Contains(title, await client.GetStringAsync($"/news/{id}/saved"));
         }
 
         [Fact]
-        public async Task An_unpublished_story_cannot_be_read_or_bookmarked()
+        public async Task An_unpublished_story_cannot_be_read_saved_or_bookmarked()
         {
             var id = Story(NewTitle(), status: ArticleStatusIds.Draft);
             var reader = await NewAccount(factory);
 
             Assert.Equal(HttpStatusCode.NotFound, (await reader.Client.GetAsync($"/news/{id}/harbour-lights")).StatusCode);
             Assert.Equal(HttpStatusCode.NotFound, (await reader.Client.GetAsync($"/news/{id}")).StatusCode);
+            Assert.Equal(HttpStatusCode.NotFound, (await reader.Client.GetAsync($"/news/{id}/saved")).StatusCode);
             await Post(reader.Client, "/bookmarks/toggle", new() { ["articleId"] = id.ToString() });
             Assert.Equal(0, (int)AppFactory.Scalar("SELECT COUNT(*) FROM Bookmarks WHERE ArticleId = @id", ("@id", id))!);
             Assert.Equal(0, (int)AppFactory.Scalar("SELECT COUNT(*) FROM ReadingHistory WHERE ArticleId = @id", ("@id", id))!);
@@ -226,6 +228,38 @@ namespace NewsArchive.Tests.Integration
                 Assert.DoesNotContain("gone.png", html);
                 Assert.Contains("avatar-initial", html);
             }
+        }
+
+        [Fact]
+        public async Task The_offline_page_and_its_worker_are_served()
+        {
+            var client = Client(factory);
+
+            var page = await client.GetStringAsync("/offline.html");
+            var worker = await client.GetAsync("/sw.js");
+            var files = System.Text.RegularExpressions.Regex.Matches(await worker.Content.ReadAsStringAsync(), "^    \"(/[^\"]+)\"", System.Text.RegularExpressions.RegexOptions.Multiline).Select(m => m.Groups[1].Value).ToList();
+
+            Assert.Contains("You're offline", page);
+            Assert.Contains("আপনি অফলাইনে আছেন", page);
+            Assert.True(worker.Headers.CacheControl!.NoCache);
+            Assert.NotEmpty(files);
+            foreach (var file in files)
+                Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(file)).StatusCode);
+        }
+
+        [Theory]
+        [InlineData("en", "bn")]
+        [InlineData("bn", "en")]
+        public async Task The_saved_copy_writes_the_date_in_the_language_of_the_story(string story, string reader)
+        {
+            var id = Story(NewTitle(), story);
+            AppFactory.Execute("UPDATE Articles SET PublishDate = '2026-03-05' WHERE ArticleId = @id", ("@id", id));
+            var client = Client(factory);
+            await client.GetAsync("/?lang=" + reader);
+
+            var html = WebUtility.HtmlDecode(await client.GetStringAsync($"/news/{id}/saved"));
+
+            Assert.Contains(new DateTime(2026, 3, 5).ToString("d MMMM yyyy", System.Globalization.CultureInfo.GetCultureInfo(story)), html);
         }
 
         [Theory]

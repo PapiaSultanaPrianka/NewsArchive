@@ -712,6 +712,16 @@ img {
   }
 }
 
+.demo-notice {
+  background: #fef3c7;
+  color: #78350f;
+}
+
+[data-bs-theme="dark"] .demo-notice {
+  background: #2a1f05;
+  color: #fde68a;
+}
+
 .topbar {
   border-bottom: 1px solid rgba(200, 16, 46, .18);
 }

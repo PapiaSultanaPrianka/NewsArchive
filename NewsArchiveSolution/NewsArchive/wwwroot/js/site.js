@@ -26,6 +26,19 @@
             return;
         }
 
+        var demoButton = event.target.closest("[data-demo-email]");
+        if (demoButton) {
+            var emailField = document.querySelector("form input[name=Email]");
+            var passwordField = document.querySelector("form input[name=Password]");
+            if (emailField && passwordField) {
+                emailField.value = demoButton.getAttribute("data-demo-email");
+                passwordField.value = demoButton.getAttribute("data-demo-password");
+                document.querySelectorAll("[data-demo-email]").forEach(function (b) { b.classList.toggle("active", b === demoButton); });
+                passwordField.form.querySelector("button[type=submit]").focus();
+            }
+            return;
+        }
+
         var copyButton = event.target.closest("[data-copy-link]");
         if (copyButton && navigator.clipboard) {
             navigator.clipboard.writeText(copyButton.getAttribute("data-copy-link")).then(function () {
@@ -214,6 +227,12 @@
         window.addEventListener("resize", updateReading);
 
         updateReading();
+    }
+
+    if ("serviceWorker" in navigator && window.isSecureContext) {
+        window.addEventListener("load", function () {
+            navigator.serviceWorker.register("/sw.js").catch(function () { });
+        });
     }
 
     media.addEventListener("change", function () {
