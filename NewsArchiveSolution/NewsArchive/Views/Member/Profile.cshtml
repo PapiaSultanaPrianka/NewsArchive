@@ -1,0 +1,12 @@
+@model BLL.DTOs.UserDTO
+
+@{
+    ViewData["Title"] = L["Profile"];
+    ViewData["NoIndex"] = true;
+}
+
+<partial name="_ProfileForm" model="Model" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

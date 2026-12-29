@@ -1,0 +1,90 @@
+﻿@model List<BLL.DTOs.ArticleDTO>
+
+@{
+    var page = (int)(ViewBag.Page ?? 1);
+    var pageSize = (int)(ViewBag.PageSize ?? 9);
+    var total = (int)(ViewBag.Total ?? 0);
+    var totalPages = (int)Math.Ceiling(total / (double)pageSize);
+    var isFirstPage = page == 1;
+    string PagePath(int p) => SeoUrls.Page(p == 1 ? "/" : $"/?page={p}");
+
+    var meta = ViewData.Meta();
+    meta.Title = isFirstPage ? null : L["Latest news – page {0}", page].Value;
+    meta.CanonicalPath = PagePath(page);
+
+    var lead = isFirstPage ? Model.FirstOrDefault() : null;
+    var secondary = isFirstPage ? Model.Skip(1).Take(3).ToList() : new List<BLL.DTOs.ArticleDTO>();
+    var grid = isFirstPage ? Model.Skip(4).ToList() : Model;
+}
+
+@section Head {
+    @if (page > 1)
+    {
+        <link rel="prev" href="@PagePath(page - 1)" />
+    }
+    @if (page < totalPages)
+    {
+        <link rel="next" href="@PagePath(page + 1)" />
+    }
+}
+
+<div class="container py-4 py-lg-5">
+    <h1 class="page-title mb-4">@(isFirstPage ? L["Latest news"] : L["Latest news – page {0}", page])</h1>
+
+    @if (Model.Count == 0)
+    {
+        <div class="empty-state">
+            <i class="bi bi-newspaper"></i>
+            <h2 class="h5 mt-3">@L["No stories published yet"]</h2>
+            <p class="mb-0">@L["Check back soon for the latest reporting."]</p>
+        </div>
+    }
+    else
+    {
+        @if (lead != null)
+        {
+            <section class="row g-4 g-lg-5 mb-5" aria-label="@L["Top stories"]">
+                <div class="col-lg-8">
+                    <partial name="_StoryLead" model="lead" />
+                </div>
+                <div class="col-lg-4">
+                    @foreach (var item in secondary)
+                    {
+                        <partial name="_StoryCompact" model="item" />
+                    }
+                </div>
+            </section>
+        }
+
+        @if (grid.Count > 0)
+        {
+            <section aria-labelledby="latest-heading">
+                <div class="section-head">
+                    <h2 id="latest-heading">@L["More stories"]</h2>
+                </div>
+                <div class="row g-4">
+                    @foreach (var item in grid)
+                    {
+                        <div class="col-md-6 col-lg-4">
+                            <partial name="_StoryCard" model="item" />
+                        </div>
+                    }
+                </div>
+            </section>
+        }
+
+        @if (totalPages > 1)
+        {
+            <nav class="mt-5" aria-label="@L["Pages"]">
+                <ul class="pagination justify-content-center">
+                    @foreach (var i in PageRules.Links(page, totalPages))
+                    {
+                        <li class="page-item @(i == page ? "active" : "")">
+                            <a class="page-link" href="@PagePath(i)" aria-current="@(i == page ? "page" : null)">@i</a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        }
+    }
+</div>

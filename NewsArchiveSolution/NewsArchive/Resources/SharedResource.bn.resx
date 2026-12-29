@@ -1,0 +1,507 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Access denied" xml:space="preserve">
+    <value>প্রবেশাধিকার নেই</value>
+  </data>
+  <data name="Account" xml:space="preserve">
+    <value>অ্যাকাউন্ট</value>
+  </data>
+  <data name="Actions" xml:space="preserve">
+    <value>কার্যক্রম</value>
+  </data>
+  <data name="Add user" xml:space="preserve">
+    <value>ব্যবহারকারী যোগ করুন</value>
+  </data>
+  <data name="Admin" xml:space="preserve">
+    <value>অ্যাডমিন</value>
+  </data>
+  <data name="All rights reserved." xml:space="preserve">
+    <value>সর্বস্বত্ব সংরক্ষিত।</value>
+  </data>
+  <data name="Already have an account?" xml:space="preserve">
+    <value>আগে থেকেই অ্যাকাউন্ট আছে?</value>
+  </data>
+  <data name="Author" xml:space="preserve">
+    <value>লেখক</value>
+  </data>
+  <data name="Back to profile" xml:space="preserve">
+    <value>প্রোফাইলে ফিরুন</value>
+  </data>
+  <data name="Back to sign in" xml:space="preserve">
+    <value>লগ-ইনে ফিরুন</value>
+  </data>
+  <data name="Breadcrumb" xml:space="preserve">
+    <value>অবস্থান</value>
+  </data>
+  <data name="By" xml:space="preserve">
+    <value>লিখেছেন</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>বাতিল</value>
+  </data>
+  <data name="Change password" xml:space="preserve">
+    <value>পাসওয়ার্ড বদলান</value>
+  </data>
+  <data name="Check back soon for the latest reporting." xml:space="preserve">
+    <value>সর্বশেষ সংবাদের জন্য শিগগির আবার দেখুন।</value>
+  </data>
+  <data name="Choose an image to upload." xml:space="preserve">
+    <value>আপলোড করার জন্য একটি ছবি বেছে নিন।</value>
+  </data>
+  <data name="Confirm new password" xml:space="preserve">
+    <value>নতুন পাসওয়ার্ড আবার লিখুন</value>
+  </data>
+  <data name="Confirm password" xml:space="preserve">
+    <value>পাসওয়ার্ড আবার লিখুন</value>
+  </data>
+  <data name="Confirm password is required" xml:space="preserve">
+    <value>পাসওয়ার্ড আবার লিখুন</value>
+  </data>
+  <data name="Copy link" xml:space="preserve">
+    <value>লিংক কপি করুন</value>
+  </data>
+  <data name="Create account" xml:space="preserve">
+    <value>অ্যাকাউন্ট খুলুন</value>
+  </data>
+  <data name="Create an account" xml:space="preserve">
+    <value>নতুন অ্যাকাউন্ট খুলুন</value>
+  </data>
+  <data name="Current password" xml:space="preserve">
+    <value>বর্তমান পাসওয়ার্ড</value>
+  </data>
+  <data name="Dark" xml:space="preserve">
+    <value>ডার্ক</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>মুছুন</value>
+  </data>
+  <data name="Delete this user?" xml:space="preserve">
+    <value>ব্যবহারকারীকে মুছে ফেলবেন?</value>
+  </data>
+  <data name="Delete user" xml:space="preserve">
+    <value>ব্যবহারকারী মুছুন</value>
+  </data>
+  <data name="Do you want to sign out of this browser?" xml:space="preserve">
+    <value>এই ব্রাউজার থেকে লগ-আউট করতে চান?</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>সম্পাদনা</value>
+  </data>
+  <data name="Edit user" xml:space="preserve">
+    <value>ব্যবহারকারী সম্পাদনা</value>
+  </data>
+  <data name="Email" xml:space="preserve">
+    <value>ইমেইল</value>
+  </data>
+  <data name="Email already exists. Please use a different email address." xml:space="preserve">
+    <value>এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট খোলা হয়েছে। অন্য ইমেইল ব্যবহার করুন।</value>
+  </data>
+  <data name="Email and OTP are required" xml:space="preserve">
+    <value>ইমেইল ও ওটিপি দুটোই প্রয়োজন</value>
+  </data>
+  <data name="Email is required" xml:space="preserve">
+    <value>ইমেইল প্রয়োজন</value>
+  </data>
+  <data name="Email must be at most 150 characters" xml:space="preserve">
+    <value>ইমেইল ১৫০ অক্ষরের বেশি হতে পারবে না</value>
+  </data>
+  <data name="Enter your account email and we will send you a one-time code." xml:space="preserve">
+    <value>অ্যাকাউন্টের ইমেইল লিখুন, আমরা আপনাকে একটি ওটিপি কোড পাঠাব।</value>
+  </data>
+  <data name="Enter your code" xml:space="preserve">
+    <value>কোড লিখুন</value>
+  </data>
+  <data name="Failed to create user" xml:space="preserve">
+    <value>ব্যবহারকারী তৈরি করা যায়নি</value>
+  </data>
+  <data name="Forgot password?" xml:space="preserve">
+    <value>পাসওয়ার্ড ভুলে গেছেন?</value>
+  </data>
+  <data name="Go to the homepage" xml:space="preserve">
+    <value>প্রথম পাতায় যান</value>
+  </data>
+  <data name="Guest" xml:space="preserve">
+    <value>অতিথি</value>
+  </data>
+  <data name="Hide password" xml:space="preserve">
+    <value>পাসওয়ার্ড লুকান</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>প্রচ্ছদ</value>
+  </data>
+  <data name="If an account exists for that email, a code should arrive soon. If it does not, try again later. You can ask for up to 3 codes an hour." xml:space="preserve">
+    <value>এই ইমেইলে অ্যাকাউন্ট থাকলে শিগগিরই একটি কোড আসার কথা। না এলে পরে আবার চেষ্টা করুন। ঘণ্টায় সর্বোচ্চ ৩টি কোড চাওয়া যায়।</value>
+  </data>
+  <data name="This code does not work. It may be wrong or too old, or it was tried too many times. Check it or ask for a new one." xml:space="preserve">
+    <value>কোডটি কাজ করছে না। কোডটি ভুল বা পুরোনো হতে পারে, অথবা অনেকবার ভুল চেষ্টা হয়েছে। কোডটি মিলিয়ে দেখুন বা নতুন কোড নিন।</value>
+  </data>
+  <data name="Invalid email format" xml:space="preserve">
+    <value>ইমেইলের ধরন সঠিক নয়</value>
+  </data>
+  <data name="Invalid username/email or password" xml:space="preserve">
+    <value>ইমেইল বা পাসওয়ার্ড সঠিক নয়</value>
+  </data>
+  <data name="JPEG, PNG, WebP or GIF, up to 2 MB." xml:space="preserve">
+    <value>JPEG, PNG, WebP বা GIF, সর্বোচ্চ ২ MB।</value>
+  </data>
+  <data name="Joined" xml:space="preserve">
+    <value>যোগদান</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>ভাষা</value>
+  </data>
+  <data name="Latest news" xml:space="preserve">
+    <value>সর্বশেষ সংবাদ</value>
+  </data>
+  <data name="Latest news – page {0}" xml:space="preserve">
+    <value>সর্বশেষ সংবাদ – পাতা {0}</value>
+  </data>
+  <data name="Light" xml:space="preserve">
+    <value>লাইট</value>
+  </data>
+  <data name="Logged out successfully" xml:space="preserve">
+    <value>আপনি লগ-আউট করেছেন</value>
+  </data>
+  <data name="Main" xml:space="preserve">
+    <value>প্রধান মেনু</value>
+  </data>
+  <data name="More stories" xml:space="preserve">
+    <value>আরও সংবাদ</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>নাম</value>
+  </data>
+  <data name="Name is required" xml:space="preserve">
+    <value>নাম প্রয়োজন</value>
+  </data>
+  <data name="Name must be between 2 and 100 characters" xml:space="preserve">
+    <value>নাম ২ থেকে ১০০ অক্ষরের মধ্যে হতে হবে</value>
+  </data>
+  <data name="New here?" xml:space="preserve">
+    <value>নতুন এসেছেন?</value>
+  </data>
+  <data name="New password" xml:space="preserve">
+    <value>নতুন পাসওয়ার্ড</value>
+  </data>
+  <data name="News" xml:space="preserve">
+    <value>সংবাদ</value>
+  </data>
+  <data name="News Preserved. Stories Rediscovered." xml:space="preserve">
+    <value>সংবাদ সংরক্ষিত, গল্পের নতুন আবিষ্কার।</value>
+  </data>
+  <data name="Password reset is not available, because this site cannot send email." xml:space="preserve">
+    <value>পাসওয়ার্ড রিসেট চালু নেই, কারণ এই সাইট ইমেইল পাঠাতে পারে না।</value>
+  </data>
+  <data name="No stories published yet" xml:space="preserve">
+    <value>এখনো কোনো সংবাদ প্রকাশিত হয়নি</value>
+  </data>
+  <data name="The image is too big. It can be up to 8192 pixels wide and high." xml:space="preserve">
+    <value>ছবিটির মাপ অনেক বড়। ছবি সর্বোচ্চ ৮১৯২ পিক্সেল চওড়া ও লম্বা হতে পারে।</value>
+  </data>
+  <data name="One-time code" xml:space="preserve">
+    <value>ওটিপি কোড</value>
+  </data>
+  <data name="Only JPEG, PNG, WebP and GIF images can be uploaded." xml:space="preserve">
+    <value>শুধু JPEG, PNG, WebP ও GIF ছবি আপলোড করা যায়।</value>
+  </data>
+  <data name="Page not found" xml:space="preserve">
+    <value>পাতাটি পাওয়া যায়নি</value>
+  </data>
+  <data name="Pages" xml:space="preserve">
+    <value>পাতা</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>পাসওয়ার্ড</value>
+  </data>
+  <data name="Password is required" xml:space="preserve">
+    <value>পাসওয়ার্ড প্রয়োজন</value>
+  </data>
+  <data name="Password must be between 8 and 500 characters" xml:space="preserve">
+    <value>পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে</value>
+  </data>
+  <data name="Password must contain at least one letter and one number" xml:space="preserve">
+    <value>পাসওয়ার্ডে অন্তত একটি অক্ষর ও একটি সংখ্যা থাকতে হবে</value>
+  </data>
+  <data name="Password updated" xml:space="preserve">
+    <value>পাসওয়ার্ড বদলানো হয়েছে</value>
+  </data>
+  <data name="Passwords do not match" xml:space="preserve">
+    <value>দুটি পাসওয়ার্ড মেলেনি</value>
+  </data>
+  <data name="Please choose a role" xml:space="preserve">
+    <value>একটি ভূমিকা বেছে নিন</value>
+  </data>
+  <data name="Profile" xml:space="preserve">
+    <value>প্রোফাইল</value>
+  </data>
+  <data name="Profile picture" xml:space="preserve">
+    <value>প্রোফাইল ছবি</value>
+  </data>
+  <data name="Profile picture removed." xml:space="preserve">
+    <value>প্রোফাইল ছবি সরানো হয়েছে।</value>
+  </data>
+  <data name="Profile picture updated." xml:space="preserve">
+    <value>প্রোফাইল ছবি হালনাগাদ হয়েছে।</value>
+  </data>
+  <data name="Reader" xml:space="preserve">
+    <value>পাঠক</value>
+  </data>
+  <data name="Remove picture" xml:space="preserve">
+    <value>ছবি সরান</value>
+  </data>
+  <data name="Reset your password" xml:space="preserve">
+    <value>পাসওয়ার্ড পুনরুদ্ধার</value>
+  </data>
+  <data name="Role" xml:space="preserve">
+    <value>ভূমিকা</value>
+  </data>
+  <data name="Role ID must be greater than 0" xml:space="preserve">
+    <value>ভূমিকার আইডি ০-এর বেশি হতে হবে</value>
+  </data>
+  <data name="Role is required" xml:space="preserve">
+    <value>ভূমিকা বেছে নিন</value>
+  </data>
+  <data name="Save changes" xml:space="preserve">
+    <value>পরিবর্তন সংরক্ষণ</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>অনুসন্ধান</value>
+  </data>
+  <data name="Search by name or email" xml:space="preserve">
+    <value>নাম বা ইমেইল দিয়ে খুঁজুন</value>
+  </data>
+  <data name="Select a role" xml:space="preserve">
+    <value>ভূমিকা বেছে নিন</value>
+  </data>
+  <data name="Send a new code" xml:space="preserve">
+    <value>নতুন কোড পাঠান</value>
+  </data>
+  <data name="Send code" xml:space="preserve">
+    <value>কোড পাঠান</value>
+  </data>
+  <data name="Share on {0}" xml:space="preserve">
+    <value>{0}-এ শেয়ার করুন</value>
+  </data>
+  <data name="Share this article" xml:space="preserve">
+    <value>সংবাদটি শেয়ার করুন</value>
+  </data>
+  <data name="Show password" xml:space="preserve">
+    <value>পাসওয়ার্ড দেখুন</value>
+  </data>
+  <data name="Sign in" xml:space="preserve">
+    <value>লগ-ইন</value>
+  </data>
+  <data name="Sign in with another account" xml:space="preserve">
+    <value>অন্য অ্যাকাউন্টে সাইন ইন করুন</value>
+  </data>
+  <data name="Sign out" xml:space="preserve">
+    <value>লগ-আউট</value>
+  </data>
+  <data name="Signed in as {0}" xml:space="preserve">
+    <value>{0} হিসেবে লগ-ইন</value>
+  </data>
+  <data name="Skip to main content" xml:space="preserve">
+    <value>মূল কনটেন্টে যান</value>
+  </data>
+  <data name="Something went wrong" xml:space="preserve">
+    <value>কিছু একটা সমস্যা হয়েছে</value>
+  </data>
+  <data name="Staff reporter" xml:space="preserve">
+    <value>নিজস্ব প্রতিবেদক</value>
+  </data>
+  <data name="System" xml:space="preserve">
+    <value>সিস্টেম</value>
+  </data>
+  <data name="The image is too large. The limit is 2 MB." xml:space="preserve">
+    <value>ছবিটি অনেক বড়। সর্বোচ্চ ২ MB।</value>
+  </data>
+  <data name="The page you are looking for has moved or no longer exists." xml:space="preserve">
+    <value>আপনি যে পাতাটি খুঁজছেন সেটি সরানো হয়েছে অথবা আর নেই।</value>
+  </data>
+  <data name="Theme" xml:space="preserve">
+    <value>থিম</value>
+  </data>
+  <data name="Toggle navigation" xml:space="preserve">
+    <value>মেনু খুলুন</value>
+  </data>
+  <data name="The picture could not be saved. Please try again." xml:space="preserve">
+    <value>ছবিটি সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।</value>
+  </data>
+  <data name="Too many failed attempts. Try again in 15 minutes." xml:space="preserve">
+    <value>অনেকবার ভুল চেষ্টা হয়েছে। ১৫ মিনিট পরে আবার চেষ্টা করুন।</value>
+  </data>
+  <data name="Top stories" xml:space="preserve">
+    <value>প্রধান সংবাদ</value>
+  </data>
+  <data name="Update failed" xml:space="preserve">
+    <value>হালনাগাদ করা যায়নি</value>
+  </data>
+  <data name="Upload" xml:space="preserve">
+    <value>আপলোড</value>
+  </data>
+  <data name="User created successfully" xml:space="preserve">
+    <value>ব্যবহারকারী তৈরি হয়েছে</value>
+  </data>
+  <data name="User deleted." xml:space="preserve">
+    <value>ব্যবহারকারী মুছে ফেলা হয়েছে।</value>
+  </data>
+  <data name="User not found" xml:space="preserve">
+    <value>ব্যবহারকারী পাওয়া যায়নি</value>
+  </data>
+  <data name="User updated" xml:space="preserve">
+    <value>তথ্য হালনাগাদ হয়েছে</value>
+  </data>
+  <data name="Users" xml:space="preserve">
+    <value>ব্যবহারকারী</value>
+  </data>
+  <data name="Verify" xml:space="preserve">
+    <value>যাচাই করুন</value>
+  </data>
+  <data name="We couldn't load this page. Please try again in a moment." xml:space="preserve">
+    <value>পাতাটি লোড করা যায়নি। কিছুক্ষণ পর আবার চেষ্টা করুন।</value>
+  </data>
+  <data name="Yes, delete" xml:space="preserve">
+    <value>হ্যাঁ, মুছুন</value>
+  </data>
+  <data name="You" xml:space="preserve">
+    <value>আপনি</value>
+  </data>
+  <data name="You cannot change your own role. Use your profile page instead." xml:space="preserve">
+    <value>নিজের ভূমিকা এখান থেকে বদলানো যায় না। প্রোফাইল পাতা ব্যবহার করুন।</value>
+  </data>
+  <data name="You cannot delete your own account." xml:space="preserve">
+    <value>নিজের অ্যাকাউন্ট নিজে মুছতে পারবেন না।</value>
+  </data>
+  <data name="Your account does not have permission to open this page." xml:space="preserve">
+    <value>এই পাতাটি খোলার অনুমতি আপনার অ্যাকাউন্টে নেই।</value>
+  </data>
+  <data name="Your current password is not correct." xml:space="preserve">
+    <value>আপনার বর্তমান পাসওয়ার্ড সঠিক নয়।</value>
+  </data>
+  <data name="Your email code was confirmed. Choose a new password." xml:space="preserve">
+    <value>আপনার ইমেইল কোড নিশ্চিত হয়েছে। নতুন পাসওয়ার্ড দিন।</value>
+  </data>
+  <data name="{0} home" xml:space="preserve">
+    <value>{0} প্রচ্ছদ</value>
+  </data>
+  <data name="{0} min read" xml:space="preserve">
+    <value>{0} মিনিটে পড়ুন</value>
+  </data>
+  <data name="This user was changed after you opened the form. Check the details and save again." xml:space="preserve">
+    <value>ফর্ম খোলার পর এই ব্যবহারকারীর তথ্য বদলেছে। এখনকার তথ্য দেখে আবার সংরক্ষণ করুন।</value>
+  </data>
+  <data name="This user has written stories and cannot be deleted." xml:space="preserve">
+    <value>এই ব্যবহারকারীর লেখা সংবাদ আছে, তাই মুছে ফেলা যাবে না।</value>
+  </data>
+  <data name="Their saved stories and reading history are deleted too. Users who have written stories cannot be deleted." xml:space="preserve">
+    <value>তাঁর সংরক্ষিত সংবাদ ও পড়ার ইতিহাসও মুছে যাবে। যাঁদের লেখা সংবাদ আছে তাঁদের মুছে ফেলা যায় না।</value>
+  </data>
+  <data name="Join readers who follow and save the news." xml:space="preserve">
+    <value>যাঁরা সংবাদ পড়েন ও সংরক্ষণ করেন, তাঁদের সঙ্গে যোগ দিন।</value>
+  </data>
+  <data name="Welcome back. Sign in to save stories and manage your account." xml:space="preserve">
+    <value>আবার স্বাগতম। সংবাদ সংরক্ষণ করতে ও অ্যাকাউন্ট পরিচালনা করতে লগ-ইন করুন।</value>
+  </data>
+  <data name="Enter the 6-digit code for {0}. A code works for {1} minutes." xml:space="preserve">
+    <value>{0} ঠিকানার ৬ সংখ্যার কোডটি লিখুন। একটি কোড {1} মিনিট পর্যন্ত কাজ করে।</value>
+  </data>
+  <data name="The Meridian Newsfolio publishes news from Bangladesh and around the world, in English and Bangla." xml:space="preserve">
+    <value>দ্য মেরিডিয়ান নিউজফোলিও বাংলাদেশ ও বিশ্বের সংবাদ ইংরেজি ও বাংলায় প্রকাশ করে।</value>
+  </data>
+  <data name="Clear history" xml:space="preserve">
+    <value>ইতিহাস মুছুন</value>
+  </data>
+  <data name="Clear your whole reading history?" xml:space="preserve">
+    <value>পুরো পড়ার ইতিহাস মুছে ফেলবেন?</value>
+  </data>
+  <data name="Last read {0}" xml:space="preserve">
+    <value>শেষ পড়া {0}</value>
+  </data>
+  <data name="No reading history yet" xml:space="preserve">
+    <value>এখনো পড়ার কোনো ইতিহাস নেই</value>
+  </data>
+  <data name="Nothing saved yet" xml:space="preserve">
+    <value>এখনো কিছু সংরক্ষণ করা হয়নি</value>
+  </data>
+  <data name="Read {0} times" xml:space="preserve">
+    <value>{0} বার পড়েছেন</value>
+  </data>
+  <data name="Reading history" xml:space="preserve">
+    <value>পড়ার ইতিহাস</value>
+  </data>
+  <data name="Remove from history" xml:space="preserve">
+    <value>ইতিহাস থেকে সরান</value>
+  </data>
+  <data name="Remove from saved" xml:space="preserve">
+    <value>সংরক্ষিত তালিকা থেকে সরান</value>
+  </data>
+  <data name="Save story" xml:space="preserve">
+    <value>সংবাদটি সংরক্ষণ করুন</value>
+  </data>
+  <data name="Saved stories" xml:space="preserve">
+    <value>সংরক্ষিত সংবাদ</value>
+  </data>
+  <data name="Sign in to save this story" xml:space="preserve">
+    <value>সংবাদটি সংরক্ষণ করতে সাইন ইন করুন</value>
+  </data>
+  <data name="Stories you open while signed in will appear here." xml:space="preserve">
+    <value>লগ-ইন অবস্থায় যে সংবাদ খুলবেন, তা এখানে দেখা যাবে।</value>
+  </data>
+  <data name="Story removed from your reading history." xml:space="preserve">
+    <value>সংবাদটি আপনার পড়ার ইতিহাস থেকে সরানো হয়েছে।</value>
+  </data>
+  <data name="Story removed from your saved list." xml:space="preserve">
+    <value>সংবাদটি আপনার সংরক্ষিত তালিকা থেকে সরানো হয়েছে।</value>
+  </data>
+  <data name="Story saved." xml:space="preserve">
+    <value>সংবাদটি সংরক্ষিত হয়েছে।</value>
+  </data>
+  <data name="This story could not be saved." xml:space="preserve">
+    <value>সংবাদটি সংরক্ষণ করা যায়নি।</value>
+  </data>
+  <data name="This story is not in your reading history." xml:space="preserve">
+    <value>সংবাদটি আপনার পড়ার ইতিহাসে নেই।</value>
+  </data>
+  <data name="Use the bookmark button on any story to read it later." xml:space="preserve">
+    <value>যেকোনো সংবাদের বুকমার্ক বোতাম চেপে পরে পড়ার জন্য রেখে দিন।</value>
+  </data>
+  <data name="Your reading history has been cleared." xml:space="preserve">
+    <value>আপনার পড়ার ইতিহাস মুছে ফেলা হয়েছে।</value>
+  </data>
+  <data name="1 story saved to read later." xml:space="preserve">
+    <value>পরে পড়ার জন্য 1টি সংবাদ সংরক্ষিত।</value>
+  </data>
+  <data name="1 story you have read." xml:space="preserve">
+    <value>আপনি 1টি সংবাদ পড়েছেন।</value>
+  </data>
+  <data name="{0} stories saved to read later." xml:space="preserve">
+    <value>পরে পড়ার জন্য {0}টি সংবাদ সংরক্ষিত।</value>
+  </data>
+  <data name="{0} stories you have read." xml:space="preserve">
+    <value>আপনি {0}টি সংবাদ পড়েছেন।</value>
+  </data>
+  <data name="Click an account to fill in the email and password, then press Sign in." xml:space="preserve">
+    <value>একটি অ্যাকাউন্টে ক্লিক করলে ইমেইল ও পাসওয়ার্ড বসে যাবে, তারপর লগ-ইন চাপুন।</value>
+  </data>
+  <data name="Demo site: the stories shown here are sample content and are not real news." xml:space="preserve">
+    <value>ডেমো সাইট: এখানে দেখানো সংবাদগুলো নমুনা কনটেন্ট, বাস্তব সংবাদ নয়।</value>
+  </data>
+  <data name="Demo {0}" xml:space="preserve">
+    <value>ডেমো {0}</value>
+  </data>
+  <data name="Try a demo account" xml:space="preserve">
+    <value>ডেমো অ্যাকাউন্ট দিয়ে দেখুন</value>
+  </data>
+</root>

@@ -1,0 +1,26 @@
+@using Microsoft.Extensions.Options
+@inject IOptions<SiteOptions> SiteConfig
+
+@{
+    var site = SiteConfig.Value;
+}
+
+<footer class="site-footer" role="contentinfo">
+    <div class="container py-5">
+        <a class="brand mb-3" href="@SeoUrls.Page("/")" aria-label="@L["{0} home", site.Name]">
+            <img class="brand-logo" src="~/images/brand/logo-mark-light.svg" width="52" height="44" alt="" />
+            <span class="brand-text">
+                <span class="brand-the">THE</span>
+                <span class="brand-name">MERIDIAN</span>
+                <span class="brand-sub">NEWSFOLIO</span>
+            </span>
+        </a>
+        <p class="mt-3 mb-0">@L[site.Description]</p>
+    </div>
+    <div class="footer-bottom">
+        <div class="container d-flex flex-column flex-md-row justify-content-between gap-2 py-3">
+            <span>&copy; @BLL.SiteClock.Now.Year @site.Name. @L["All rights reserved."]</span>
+            <span>@L[site.Tagline]</span>
+        </div>
+    </div>
+</footer>
