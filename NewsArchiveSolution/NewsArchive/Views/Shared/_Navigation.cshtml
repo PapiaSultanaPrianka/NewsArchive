@@ -32,7 +32,7 @@
                 }
                 else
                 {
-                    <span class="d-inline-flex align-items-center gap-2">
+                    <span class="d-inline-flex align-items-center gap-2 me-2 me-sm-0">
                         @await Html.PartialAsync("_Avatar", (User.DisplayName() ?? string.Empty, User.AvatarPath(), "avatar-xs"))
                         <span class="d-none d-sm-inline">@L["Signed in as {0}", L[AppRoles.Name(User.RoleId())]]</span>
                     </span>
