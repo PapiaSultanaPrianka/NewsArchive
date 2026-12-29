@@ -29,6 +29,8 @@ namespace NewsArchive.Controllers
         {
             ViewBag.AuthorNames = lookups.AuthorNames;
             ViewBag.SectionNames = lookups.SectionNames;
+            if (lookups.SavedIds != null)
+                ViewBag.SavedIds = lookups.SavedIds;
         }
 
         protected void Flash(string cssClass, string message)

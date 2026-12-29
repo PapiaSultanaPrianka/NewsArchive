@@ -617,7 +617,8 @@ namespace NewsArchive.Tests.Integration
             var author = await NewAccount(factory, AppRoles.Author);
             var story = Story("Kept story", authorId: author.UserId);
             var reader = await NewAccount(factory);
-            AppFactory.Execute("INSERT INTO Bookmarks (UserId, ArticleId, CreatedAt) VALUES (@u, @a, GETDATE()); INSERT INTO ReadingHistory (UserId, ArticleId, LastReadAt, ReadCount) VALUES (@u, @a, GETDATE(), 1)", ("@u", reader.UserId), ("@a", story));
+            await reader.Client.GetAsync($"/news/{story}/harbour-lights");
+            await Post(reader.Client, "/bookmarks/toggle", new() { ["articleId"] = story.ToString() });
             using var scope = factory.Services.CreateScope();
             var users = scope.ServiceProvider.GetRequiredService<IUserService>();
 

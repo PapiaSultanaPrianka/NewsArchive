@@ -33,5 +33,10 @@ namespace DAL.Repos
         {
             return Published().FirstOrDefault(a => a.ArticleId == id);
         }
+
+        public bool IsPublished(int articleId)
+        {
+            return Published().Any(a => a.ArticleId == articleId);
+        }
     }
 }

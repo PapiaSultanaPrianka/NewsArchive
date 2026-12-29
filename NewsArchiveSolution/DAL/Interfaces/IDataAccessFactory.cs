@@ -13,5 +13,9 @@ namespace DAL.Interfaces
         IUserRepository GetUserRepository();
 
         IRepository<Role> GetRoleRepository();
+
+        IBookmarkRepository GetBookmarkRepository();
+
+        IReadingHistoryRepository GetReadingHistoryRepository();
     }
 }

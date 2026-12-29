@@ -39,7 +39,12 @@ namespace NewsArchive.Tests.Integration
             ("GET", "/Member/ChangePassword", Members),
             ("POST", "/Member/ChangePassword", Members),
             ("POST", "/Avatar/Upload", SignedIn),
-            ("POST", "/Avatar/Remove", SignedIn)
+            ("POST", "/Avatar/Remove", SignedIn),
+            ("GET", "/bookmarks", SignedIn),
+            ("POST", "/bookmarks/toggle", SignedIn),
+            ("GET", "/history", SignedIn),
+            ("POST", "/history/remove", SignedIn),
+            ("POST", "/history/clear", SignedIn)
         };
 
         [Fact]

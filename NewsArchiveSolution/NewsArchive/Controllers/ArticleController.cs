@@ -11,13 +11,17 @@ namespace NewsArchive.Controllers
 
         private readonly IArticleService articleService;
         private readonly IArticleLookupService lookupService;
+        private readonly IReadingHistoryService historyService;
         private readonly IUserService userService;
+        private readonly ILogger<ArticleController> logger;
 
-        public ArticleController(IArticleService articleService, IArticleLookupService lookupService, IUserService userService)
+        public ArticleController(IArticleService articleService, IArticleLookupService lookupService, IReadingHistoryService historyService, IUserService userService, ILogger<ArticleController> logger)
         {
             this.articleService = articleService;
             this.lookupService = lookupService;
+            this.historyService = historyService;
             this.userService = userService;
+            this.logger = logger;
         }
 
         [HttpGet("", Order = 0)]
@@ -34,7 +38,7 @@ namespace NewsArchive.Controllers
                 data = articleService.GetPublished(CurrentLanguage, page, PageSize, out total);
             }
 
-            SetArticleLookups(lookupService.Build(data, CurrentLanguage));
+            SetArticleLookups(lookupService.Build(data, CurrentUserId, CurrentLanguage));
 
             ViewBag.Page = page;
             ViewBag.PageSize = PageSize;
@@ -50,9 +54,24 @@ namespace NewsArchive.Controllers
             if (article == null) return NotFound();
             if (slug != article.Slug) return RedirectPermanent(SeoUrls.Article(article));
 
-            SetArticleLookups(lookupService.Build([article], CurrentLanguage));
+            RecordVisit(id);
+
+            SetArticleLookups(lookupService.Build([article], CurrentUserId, CurrentLanguage));
             ViewBag.Author = userService.Get(article.AuthorId);
             return View(article);
+        }
+
+        private void RecordVisit(int articleId)
+        {
+            if (CurrentUserId is not int userId) return;
+            try
+            {
+                historyService.Record(userId, articleId);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Reading history was not saved for story {ArticleId}.", articleId);
+            }
         }
     }
 }

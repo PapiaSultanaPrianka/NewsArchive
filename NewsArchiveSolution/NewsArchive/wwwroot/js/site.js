@@ -89,6 +89,40 @@
         });
     });
 
+    document.addEventListener("submit", function (event) {
+        var form = event.target.closest(".bookmark-form");
+        if (!form || !window.fetch) return;
+        event.preventDefault();
+        if (form.hasAttribute("data-busy")) return;
+        form.setAttribute("data-busy", "");
+        var token = form.querySelector("input[name=__RequestVerificationToken]");
+        fetch(form.action, {
+            method: "POST",
+            body: new FormData(form),
+            credentials: "same-origin",
+            headers: { "Accept": "application/json", "RequestVerificationToken": token ? token.value : "" }
+        }).then(function (response) {
+            if (!response.ok) throw new Error("bookmark");
+            return response.json();
+        }).then(function (data) {
+            document.querySelectorAll(".bookmark-form input[name=articleId][value='" + form.querySelector("input[name=articleId]").value + "']").forEach(function (input) {
+                var otherForm = input.closest(".bookmark-form");
+                var other = otherForm.querySelector(".bookmark-btn");
+                otherForm.querySelector("input[name=save]").value = data.saved ? "false" : "true";
+                var label = data.saved ? other.getAttribute("data-remove-label") : other.getAttribute("data-save-label");
+                other.classList.toggle("is-saved", data.saved);
+                other.setAttribute("aria-pressed", data.saved ? "true" : "false");
+                other.setAttribute("aria-label", label);
+                other.setAttribute("title", label);
+                other.querySelector("i").className = "bi " + (data.saved ? "bi-bookmark-fill" : "bi-bookmark");
+            });
+        }).catch(function () {
+            form.submit();
+        }).finally(function () {
+            form.removeAttribute("data-busy");
+        });
+    });
+
     var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     var finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
 
@@ -150,6 +184,11 @@
             observer.observe(element);
         });
     }
+
+    document.addEventListener("submit", function (event) {
+        var form = event.target.closest("form[data-confirm]");
+        if (form && !window.confirm(form.getAttribute("data-confirm"))) event.preventDefault();
+    }, true);
 
     var articleBody = document.querySelector("[data-article-body]");
     var progress = document.querySelector("[data-read-progress] span");

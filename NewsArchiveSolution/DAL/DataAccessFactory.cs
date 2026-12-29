@@ -23,5 +23,9 @@ namespace DAL
         public IUserRepository GetUserRepository() => new UserRepo(db);
 
         public IRepository<Role> GetRoleRepository() => new Repository<Role>(db);
+
+        public IBookmarkRepository GetBookmarkRepository() => new BookmarkRepo(db);
+
+        public IReadingHistoryRepository GetReadingHistoryRepository() => new ReadingHistoryRepo(db);
     }
 }

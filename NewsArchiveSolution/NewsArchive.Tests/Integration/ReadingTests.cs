@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 using DAL.EF;
 using static NewsArchive.Tests.Integration.TestSite;
 
@@ -66,9 +67,10 @@ namespace NewsArchive.Tests.Integration
         [Fact]
         public async Task Older_stories_move_to_the_next_page()
         {
+            var author = (await NewAccount(factory)).UserId;
             var oldest = NewTitle();
-            Story(oldest);
-            for (var i = 0; i < 9; i++) Story(NewTitle());
+            Story(oldest, authorId: author);
+            for (var i = 0; i < 9; i++) Story(NewTitle(), authorId: author);
 
             var client = Client(factory);
             Assert.DoesNotContain(oldest, await client.GetStringAsync("/"));
@@ -112,13 +114,16 @@ namespace NewsArchive.Tests.Integration
         }
 
         [Fact]
-        public async Task An_unpublished_story_cannot_be_read()
+        public async Task An_unpublished_story_cannot_be_read_or_bookmarked()
         {
             var id = Story(NewTitle(), status: ArticleStatusIds.Draft);
-            var client = Client(factory);
+            var reader = await NewAccount(factory);
 
-            Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/news/{id}")).StatusCode);
-            Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/news/{id}/harbour-lights")).StatusCode);
+            Assert.Equal(HttpStatusCode.NotFound, (await reader.Client.GetAsync($"/news/{id}/harbour-lights")).StatusCode);
+            Assert.Equal(HttpStatusCode.NotFound, (await reader.Client.GetAsync($"/news/{id}")).StatusCode);
+            await Post(reader.Client, "/bookmarks/toggle", new() { ["articleId"] = id.ToString() });
+            Assert.Equal(0, (int)AppFactory.Scalar("SELECT COUNT(*) FROM Bookmarks WHERE ArticleId = @id", ("@id", id))!);
+            Assert.Equal(0, (int)AppFactory.Scalar("SELECT COUNT(*) FROM ReadingHistory WHERE ArticleId = @id", ("@id", id))!);
         }
 
         [Fact]
@@ -134,6 +139,67 @@ namespace NewsArchive.Tests.Integration
         }
 
         [Fact]
+        public async Task A_reader_saves_a_story_and_removes_it_again()
+        {
+            var title = NewTitle();
+            var id = Story(title);
+            var reader = await NewAccount(factory);
+            Task<HttpResponseMessage> Toggle() => Post(reader.Client, "/bookmarks/toggle", new() { ["articleId"] = id.ToString(), ["returnUrl"] = "//evil.test" });
+
+            var saved = await Toggle();
+            Assert.Equal("/bookmarks", saved.Headers.Location!.OriginalString);
+            Assert.Contains(title, await reader.Client.GetStringAsync("/bookmarks"));
+            Assert.DoesNotContain(title, await (await NewAccount(factory)).Client.GetStringAsync("/bookmarks"));
+
+            await Toggle();
+            Assert.DoesNotContain(title, await reader.Client.GetStringAsync("/bookmarks"));
+        }
+
+        [Fact]
+        public async Task The_bookmark_button_gets_a_json_answer()
+        {
+            var id = Story(NewTitle());
+            var reader = await NewAccount(factory);
+            var request = new HttpRequestMessage(HttpMethod.Post, "/bookmarks/toggle")
+            {
+                Content = new FormUrlEncodedContent(new Dictionary<string, string>
+                {
+                    ["articleId"] = id.ToString(),
+                    ["__RequestVerificationToken"] = await Token(reader.Client, "/")
+                })
+            };
+            request.Headers.Accept.ParseAdd("application/json");
+
+            using var json = JsonDocument.Parse(await (await reader.Client.SendAsync(request)).Content.ReadAsStringAsync());
+
+            Assert.True(json.RootElement.GetProperty("saved").GetBoolean());
+        }
+
+        [Fact]
+        public async Task Reading_history_counts_reads_and_can_be_removed_and_cleared()
+        {
+            var first = NewTitle();
+            var second = NewTitle();
+            var firstId = Story(first);
+            var secondId = Story(second);
+            var reader = await NewAccount(factory);
+
+            await reader.Client.GetAsync($"/news/{firstId}/harbour-lights");
+            await reader.Client.GetAsync($"/news/{firstId}/harbour-lights");
+            await reader.Client.GetAsync($"/news/{secondId}/harbour-lights");
+            var html = await reader.Client.GetStringAsync("/history");
+            Assert.Contains(first, html);
+            Assert.Contains(second, html);
+            Assert.Contains("Read 2 times", html);
+
+            await Post(reader.Client, "/history/remove", new() { ["articleId"] = firstId.ToString() });
+            Assert.DoesNotContain(first, await reader.Client.GetStringAsync("/history"));
+
+            await Post(reader.Client, "/history/clear", new());
+            Assert.DoesNotContain(second, await reader.Client.GetStringAsync("/history"));
+        }
+
+        [Fact]
         public async Task A_missing_picture_file_shows_the_placeholder()
         {
             const string real = "/images/brand/icon-192.png";
@@ -142,20 +208,23 @@ namespace NewsArchive.Tests.Integration
             var withoutFile = NewTitle();
             var kept = Story(withFile, imagePath: real);
             var broken = Story(withoutFile, imagePath: lost);
-            var client = Client(factory);
+            var reader = await NewAccount(factory);
+            AppFactory.Execute("UPDATE Users SET AvatarPath = '/uploads/avatars/gone.png' WHERE UserId = @id", ("@id", reader.UserId));
+            await Post(reader.Client, "/bookmarks/toggle", new() { ["articleId"] = broken.ToString() });
 
-            var goodStory = await client.GetStringAsync($"/news/{kept}/harbour-lights");
-            var brokenStory = await client.GetStringAsync($"/news/{broken}/harbour-lights");
-            var home = await client.GetStringAsync("/");
+            var goodStory = await reader.Client.GetStringAsync($"/news/{kept}/harbour-lights");
+            var brokenStory = await reader.Client.GetStringAsync($"/news/{broken}/harbour-lights");
+            var home = await reader.Client.GetStringAsync("/");
 
             Assert.Contains($"<img src=\"{real}\"", goodStory);
-            Assert.Contains("avatar-initial", brokenStory);
+            Assert.Contains("placeholder-icon", brokenStory);
             Assert.Contains("og-default.png", brokenStory);
             Assert.Contains($"<img src=\"{real}\"", home);
-            foreach (var html in new[] { brokenStory, home })
+            foreach (var html in new[] { brokenStory, home, await reader.Client.GetStringAsync("/bookmarks"), await reader.Client.GetStringAsync("/history"), await reader.Client.GetStringAsync("/Member/Profile") })
             {
                 Assert.DoesNotContain(lost, html);
-                Assert.Contains("placeholder-icon", html);
+                Assert.DoesNotContain("gone.png", html);
+                Assert.Contains("avatar-initial", html);
             }
         }
 

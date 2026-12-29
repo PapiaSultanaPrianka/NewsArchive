@@ -420,4 +420,76 @@
   <data name="The Meridian Newsfolio publishes news from Bangladesh and around the world, in English and Bangla." xml:space="preserve">
     <value>দ্য মেরিডিয়ান নিউজফোলিও বাংলাদেশ ও বিশ্বের সংবাদ ইংরেজি ও বাংলায় প্রকাশ করে।</value>
   </data>
+  <data name="Clear history" xml:space="preserve">
+    <value>ইতিহাস মুছুন</value>
+  </data>
+  <data name="Clear your whole reading history?" xml:space="preserve">
+    <value>পুরো পড়ার ইতিহাস মুছে ফেলবেন?</value>
+  </data>
+  <data name="Last read {0}" xml:space="preserve">
+    <value>শেষ পড়া {0}</value>
+  </data>
+  <data name="No reading history yet" xml:space="preserve">
+    <value>এখনো পড়ার কোনো ইতিহাস নেই</value>
+  </data>
+  <data name="Nothing saved yet" xml:space="preserve">
+    <value>এখনো কিছু সংরক্ষণ করা হয়নি</value>
+  </data>
+  <data name="Read {0} times" xml:space="preserve">
+    <value>{0} বার পড়েছেন</value>
+  </data>
+  <data name="Reading history" xml:space="preserve">
+    <value>পড়ার ইতিহাস</value>
+  </data>
+  <data name="Remove from history" xml:space="preserve">
+    <value>ইতিহাস থেকে সরান</value>
+  </data>
+  <data name="Remove from saved" xml:space="preserve">
+    <value>সংরক্ষিত তালিকা থেকে সরান</value>
+  </data>
+  <data name="Save story" xml:space="preserve">
+    <value>সংবাদটি সংরক্ষণ করুন</value>
+  </data>
+  <data name="Saved stories" xml:space="preserve">
+    <value>সংরক্ষিত সংবাদ</value>
+  </data>
+  <data name="Sign in to save this story" xml:space="preserve">
+    <value>সংবাদটি সংরক্ষণ করতে সাইন ইন করুন</value>
+  </data>
+  <data name="Stories you open while signed in will appear here." xml:space="preserve">
+    <value>লগ-ইন অবস্থায় যে সংবাদ খুলবেন, তা এখানে দেখা যাবে।</value>
+  </data>
+  <data name="Story removed from your reading history." xml:space="preserve">
+    <value>সংবাদটি আপনার পড়ার ইতিহাস থেকে সরানো হয়েছে।</value>
+  </data>
+  <data name="Story removed from your saved list." xml:space="preserve">
+    <value>সংবাদটি আপনার সংরক্ষিত তালিকা থেকে সরানো হয়েছে।</value>
+  </data>
+  <data name="Story saved." xml:space="preserve">
+    <value>সংবাদটি সংরক্ষিত হয়েছে।</value>
+  </data>
+  <data name="This story could not be saved." xml:space="preserve">
+    <value>সংবাদটি সংরক্ষণ করা যায়নি।</value>
+  </data>
+  <data name="This story is not in your reading history." xml:space="preserve">
+    <value>সংবাদটি আপনার পড়ার ইতিহাসে নেই।</value>
+  </data>
+  <data name="Use the bookmark button on any story to read it later." xml:space="preserve">
+    <value>যেকোনো সংবাদের বুকমার্ক বোতাম চেপে পরে পড়ার জন্য রেখে দিন।</value>
+  </data>
+  <data name="Your reading history has been cleared." xml:space="preserve">
+    <value>আপনার পড়ার ইতিহাস মুছে ফেলা হয়েছে।</value>
+  </data>
+  <data name="1 story saved to read later." xml:space="preserve">
+    <value>পরে পড়ার জন্য 1টি সংবাদ সংরক্ষিত।</value>
+  </data>
+  <data name="1 story you have read." xml:space="preserve">
+    <value>আপনি 1টি সংবাদ পড়েছেন।</value>
+  </data>
+  <data name="{0} stories saved to read later." xml:space="preserve">
+    <value>পরে পড়ার জন্য {0}টি সংবাদ সংরক্ষিত।</value>
+  </data>
+  <data name="{0} stories you have read." xml:space="preserve">
+    <value>আপনি {0}টি সংবাদ পড়েছেন।</value>
+  </data>
 </root>
