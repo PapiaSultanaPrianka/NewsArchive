@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc.DataAnnotations;
 using Microsoft.Extensions.WebEncoders;
 using NewsArchive;
 using NewsArchive.Auth;
+using NewsArchive.Email;
 using NewsArchive.Health;
 using NewsArchive.Seo;
 using System.Globalization;
@@ -70,6 +71,11 @@ builder.Services.AddRateLimiter(options =>
         _ => new FixedWindowRateLimiterOptions { PermitLimit = RateLimits.AccountPerMinute, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
 });
 
+builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection(EmailOptions.SectionName));
+if (isDevelopment)
+    builder.Services.AddSingleton<AccountNoticeSenderCreator, OutboxSenderCreator>();
+else
+    builder.Services.AddSingleton<AccountNoticeSenderCreator, DisabledSenderCreator>();
 builder.Services.AddScoped<PasswordChanger>();
 
 builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database");
@@ -140,6 +146,9 @@ if (migrateOnStartup)
         if (!app.Environment.IsDevelopment()) throw;
     }
 }
+
+if (!app.Environment.IsDevelopment())
+    app.Logger.LogWarning("Email delivery is disabled: this build has no real mail transport.");
 
 app.UseForwardedHeaders();
 

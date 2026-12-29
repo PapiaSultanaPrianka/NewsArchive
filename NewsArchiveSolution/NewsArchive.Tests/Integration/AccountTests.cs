@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using NewsArchive.Auth;
+using NewsArchive.Email;
 using NewsArchive.Tests.Support;
 using static NewsArchive.Tests.Integration.TestSite;
 
@@ -49,7 +50,7 @@ namespace NewsArchive.Tests.Integration
         }
 
         [Fact]
-        public async Task Outside_development_https_is_required()
+        public async Task Outside_development_https_is_required_and_mail_is_disabled()
         {
             using var app = factory.WithWebHostBuilder(b => b.UseEnvironment("Production"));
             var client = app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, BaseAddress = new Uri("https://news.example.test") });
@@ -58,6 +59,13 @@ namespace NewsArchive.Tests.Integration
 
             Assert.True(response.Headers.Contains("Strict-Transport-Security"));
             Assert.Contains("secure", response.Headers.GetValues("Set-Cookie").First(c => c.StartsWith("Meridian.Antiforgery", StringComparison.Ordinal)));
+            Assert.IsType<DisabledEmailSender>(app.Services.GetRequiredService<AccountNoticeSenderCreator>().CreateSender());
+        }
+
+        [Fact]
+        public void In_development_notices_go_to_the_outbox()
+        {
+            Assert.IsType<OutboxEmailSender>(factory.Services.GetRequiredService<AccountNoticeSenderCreator>().CreateSender());
         }
 
         [Fact]
