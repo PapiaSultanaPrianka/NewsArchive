@@ -2,8 +2,8 @@
 
 How to get The Meridian Newsfolio running on your own Windows PC. Follow the steps in order. The downloads are the slow part.
 
-- **Steps 1 to 7** work with what is on the `main` branch today: the project setup and a home page.
-- **Step 8** is only for later, when Prianka's part (accounts, articles, bookmarks, history) is in the branch you use.
+- **Steps 1 to 7** get the site running and explain how the team works.
+- **Step 8** fills the empty database with sample stories and demo accounts.
 
 ## 1. Install the tools
 
@@ -58,7 +58,7 @@ Downloading needs no GitHub account. Pushing does (step 7).
 4. In the toolbar, open the arrow beside the green Run button and pick **http**.
 5. Press **F5**.
 
-The browser opens `http://localhost:5096` and shows **The Meridian Newsfolio** and "The project is set up and running." Setup is done.
+The browser opens `http://localhost:5096` and shows **The Meridian Newsfolio** and "No stories published yet". Setup is done. Step 8 adds sample stories.
 
 Press **Shift+F5** to stop the site.
 
@@ -75,7 +75,7 @@ Press **Ctrl+C** to stop it.
 
 Most people change nothing here. The setting is `ConnectionStrings:DbConn` in `NewsArchiveSolution\NewsArchive\appsettings.json`. It uses `(localdb)\MSSQLLocalDB` and your Windows sign-in, so there is no password.
 
-The setup on `main` has no tables. The home page opens even if LocalDB is not installed, and no database is created yet.
+The first start creates the `NewsArchiveDB` database and its tables. If LocalDB is not installed or not running, the pages show a database error instead.
 
 If your PC must use another SQL Server, do not edit and commit `appsettings.json`, because that breaks it for everyone else. Set it on your PC only, then restart Visual Studio:
 
@@ -91,7 +91,7 @@ In Visual Studio: **Test > Run All Tests**. Or, from the `NewsArchiveSolution` f
 dotnet test
 ```
 
-On `main` there is one test, and it should pass.
+All tests should pass. They need LocalDB. They use their own database, `NewsArchiveTestDB`, and leave `NewsArchiveDB` alone.
 
 ## 7. Team rules and daily work
 
@@ -210,9 +210,7 @@ git switch PapiaSultanaPrianka
 
 If something fails, do not merge. The member whose code fails fixes it in their own branch and opens a new pull request into `dev`.
 
-## 8. Later: with Prianka's part
-
-**Skip this until that code is in the branch you use.** You can tell by the `database\sample-data.sql` file: if it is missing, that part is not there yet.
+## 8. Sample data and sign-in
 
 ### Tables
 
@@ -238,10 +236,6 @@ Press **F5** once. The site creates the `NewsArchiveDB` database and its tables 
 
 Run the site and open the sign-in page. When you run it from Visual Studio, buttons there fill in a demo Admin, Author or Reader account. The demo accounts are described in `README.md`, under "Sample content". They are for your own PC only.
 
-### Tests
-
-These tests need LocalDB. They use their own database, `NewsArchiveTestDB`, and leave `NewsArchiveDB` alone.
-
 ### Switching branches
 
 All branches use the same `NewsArchiveDB` on your PC. If two branches have different tables, the site can fail after you switch. To start clean, stop the site, delete `NewsArchiveDB` in SSMS (tick **Close existing connections**), press **F5**, and load the sample data again. This removes everything in your local database.
@@ -255,7 +249,7 @@ All branches use the same `NewsArchiveDB` on your PC. If two branches have diffe
 | "An Application Control policy has blocked this file" | See **Smart App Control** below. |
 | "An element with the same key but a different value already exists" | Press **OK**, close Visual Studio completely, open the solution again and press **F5**. If it comes back, restart the PC. |
 | "Could not load file or assembly 'DAL'" | Press **Shift+F5**, then **Build > Clean Solution**, then **Build > Rebuild Solution**. When it shows `0 failed`, press **F5**. If it comes back, check Smart App Control. |
-| `NewsArchiveDB` is missing in SSMS | Right-click **Databases** > **Refresh**. On `main` today there is no database, so this is normal. |
+| `NewsArchiveDB` is missing in SSMS | Run the site once: the first start creates it. Then right-click **Databases** > **Refresh**. |
 | "A compatible .NET SDK was not found" | Install the .NET 10 SDK (step 1), then open a new window. |
 | The solution file does not open, or .NET 10 is not supported | Use Visual Studio 2026. This project was not tested with older versions. |
 | "Address already in use", or port 5096 is busy | The site is already running somewhere. Stop it with **Shift+F5** or **Ctrl+C**, or close the other window. |
