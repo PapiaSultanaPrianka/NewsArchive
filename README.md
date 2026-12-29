@@ -1,6 +1,6 @@
 # The Meridian Newsfolio
 
-The starting structure of a news site built with ASP.NET Core MVC on .NET 10, Entity Framework Core and SQL Server, in three layers. It holds the project setup, the database model, the site layout in English and Bangla, the story list, the story pages, registration and sign-in, the profile page with password change, user management for admins, and the senders for account notices.
+The starting structure of a news site built with ASP.NET Core MVC on .NET 10, Entity Framework Core and SQL Server, in three layers. It holds the project setup, the database model, the site layout in English and Bangla, the story list, the story pages, registration and sign-in, the profile page with password change and picture, password reset by an emailed code, and user management for admins.
 
 ## Structure
 
@@ -15,7 +15,7 @@ The web project uses the BLL, and the BLL uses the DAL.
 
 Tables: `Roles`, `Users`, `Categories`, `Articles`, `Bookmarks`, `ReadingHistory`.
 
-Factory Method: `AccountNoticeSenderCreator.CreateSender()` makes an outbox sender in Development and a disabled sender everywhere else. No page sends a notice yet.
+Factory Method: `AccountNoticeSenderCreator.CreateSender()` makes an outbox sender in Development and a disabled sender everywhere else.
 
 ## Requirements
 
@@ -40,7 +40,7 @@ The web fonts and icons load from Google Fonts and jsDelivr, so they need an int
 
 ## Email
 
-No real email is sent. In Development each notice is written as a text file to `NewsArchive/App_Data/outbox`. Everywhere else sending is turned off. The sender name and the folder are set in the `Email` section of `appsettings.json`.
+No real email is sent. In Development each notice, such as a password-reset code, is written as a text file to `NewsArchive/App_Data/outbox`. Everywhere else sending is turned off, so password reset does not work there. The sender name and the folder are set in the `Email` section of `appsettings.json`.
 
 ## Test
 

@@ -814,9 +814,31 @@ img {
   font-size: .95rem;
 }
 
+.avatar-xl {
+  width: 84px;
+  height: 84px;
+  font-size: 2rem;
+}
+
 .topbar .avatar-initial {
   background: var(--accent);
   color: var(--chrome);
+}
+
+.avatar-editor {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper-2);
+}
+
+@media (max-width: 575.98px) {
+  .avatar-editor {
+    flex-direction: column;
+  }
 }
 
 :root {

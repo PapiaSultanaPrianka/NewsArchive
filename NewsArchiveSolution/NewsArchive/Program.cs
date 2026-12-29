@@ -76,6 +76,8 @@ if (isDevelopment)
     builder.Services.AddSingleton<AccountNoticeSenderCreator, OutboxSenderCreator>();
 else
     builder.Services.AddSingleton<AccountNoticeSenderCreator, DisabledSenderCreator>();
+builder.Services.AddScoped<MailComposer>();
+builder.Services.AddSingleton<PasswordResetStore>();
 builder.Services.AddScoped<PasswordChanger>();
 
 builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database");
@@ -148,7 +150,7 @@ if (migrateOnStartup)
 }
 
 if (!app.Environment.IsDevelopment())
-    app.Logger.LogWarning("Email delivery is disabled: this build has no real mail transport.");
+    app.Logger.LogWarning("Email delivery is disabled: this build has no real mail transport. Password-reset codes are not sent.");
 
 app.UseForwardedHeaders();
 
@@ -198,7 +200,7 @@ app.UseStaticFiles(new StaticFileOptions
         var headers = context.Context.Response.Headers;
         if (context.Context.Request.Query.ContainsKey("v"))
             headers.CacheControl = "public, max-age=31536000, immutable";
-        else if (context.Context.Request.Path.StartsWithSegments("/images"))
+        else if (context.Context.Request.Path.StartsWithSegments("/images") || context.Context.Request.Path.StartsWithSegments("/uploads"))
             headers.CacheControl = "public, max-age=86400";
     }
 });

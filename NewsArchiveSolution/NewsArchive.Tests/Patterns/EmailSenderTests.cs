@@ -4,6 +4,7 @@ using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using NewsArchive.Email;
+using NewsArchive.Seo;
 
 namespace NewsArchive.Tests.Patterns
 {
@@ -110,6 +111,15 @@ namespace NewsArchive.Tests.Patterns
             var texts = Directory.GetFiles(Folder).Select(file => File.ReadAllText(file)).ToList();
             Assert.Equal(50, texts.Count);
             Assert.All(Enumerable.Range(0, 50), i => Assert.Single(texts, text => text.Contains($"আপনার নোটিশ {i}।", StringComparison.Ordinal)));
+        }
+
+        [Fact]
+        public void The_reset_message_is_written_in_the_reader_language()
+        {
+            var mail = new MailComposer(Options.Create(new SiteOptions()));
+
+            Assert.Contains("123456. It expires in 10 minutes.", mail.PasswordResetCode("r@site.test", "123456", "en", TimeSpan.FromMinutes(10)).TextBody);
+            Assert.Contains("যাচাইকরণ কোড 123456", mail.PasswordResetCode("r@site.test", "123456", "bn", TimeSpan.FromMinutes(10)).TextBody);
         }
     }
 }

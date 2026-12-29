@@ -6,6 +6,7 @@ using Microsoft.Extensions.Caching.Memory;
 using NewsArchive.Auth;
 using NewsArchive.Content;
 using NewsArchive.Tests.Support;
+using static NewsArchive.Auth.PasswordResetStore;
 
 namespace NewsArchive.Tests.Security
 {
@@ -19,6 +20,8 @@ namespace NewsArchive.Tests.Security
             context.Connection.RemoteIpAddress = IPAddress.Parse(ip);
             return new HttpContextAccessor { HttpContext = context };
         }
+
+        private static string WrongCode(string code) => code == "111111" ? "222222" : "111111";
 
         [Fact]
         public void Login_lock_applies_to_one_email_from_one_address()
@@ -73,6 +76,34 @@ namespace NewsArchive.Tests.Security
             Assert.False(throttle.IsLocked("reader@site.test"));
         }
 
+        [Fact]
+        public void Reset_code_works_once_and_only_when_right()
+        {
+            var store = new PasswordResetStore(Cache());
+            var code = store.Issue(7)!;
+
+            Assert.Equal(VerifyResult.Invalid, store.Verify(7, WrongCode(code)));
+            Assert.Equal(VerifyResult.NotRequested, store.Verify(8, code));
+            Assert.Equal(VerifyResult.Valid, store.Verify(7, code));
+            Assert.Equal(VerifyResult.NotRequested, store.Verify(7, code));
+        }
+
+        [Fact]
+        public void Reset_code_is_burned_after_too_many_wrong_tries_and_requests_are_limited()
+        {
+            var store = new PasswordResetStore(Cache());
+            var code = store.Issue(7)!;
+            for (var i = 1; i < MaxAttempts; i++)
+                Assert.Equal(VerifyResult.Invalid, store.Verify(7, WrongCode(code)));
+
+            Assert.Equal(VerifyResult.TooManyAttempts, store.Verify(7, WrongCode(code)));
+            Assert.Equal(VerifyResult.NotRequested, store.Verify(7, code));
+            for (var i = 1; i < MaxCodesPerWindow; i++)
+                Assert.NotNull(store.Issue(7));
+            Assert.Null(store.Issue(7));
+            Assert.NotNull(store.Issue(8));
+        }
+
         private static (PasswordChanger Changer, Fake<IAuthService> Auth) Changer()
         {
             var (auth, control) = Fake<IAuthService>.Create();
@@ -88,11 +119,25 @@ namespace NewsArchive.Tests.Security
         public void Password_change_needs_the_current_password()
         {
             var (changer, auth) = Changer();
+            var session = new TestSession();
 
-            Assert.Equal(PasswordChanger.Outcome.WrongCurrentPassword, changer.Change(3, "u@b.test", Form("guess")));
+            Assert.Equal(PasswordChanger.Outcome.WrongCurrentPassword, changer.Change(session, 3, "u@b.test", Form("guess")));
             Assert.Equal(0, auth.CountOf("ChangePassword"));
-            Assert.Equal(PasswordChanger.Outcome.Changed, changer.Change(3, "u@b.test", Form("Old@Pass1")));
+            Assert.Equal(PasswordChanger.Outcome.Changed, changer.Change(session, 3, "u@b.test", Form("Old@Pass1")));
             Assert.Equal(1, auth.CountOf("ChangePassword"));
+        }
+
+        [Fact]
+        public void Emailed_code_allows_one_change_without_the_current_password()
+        {
+            var (changer, auth) = Changer();
+            var session = new TestSession();
+            PasswordChanger.MarkResetVerified(session, 3);
+            Assert.False(PasswordChanger.IsResetVerified(session, 4));
+
+            Assert.Equal(PasswordChanger.Outcome.Changed, changer.Change(session, 3, "u@b.test", Form(null)));
+            Assert.Equal(0, auth.CountOf("VerifyPassword"));
+            Assert.False(PasswordChanger.IsResetVerified(session, 3));
         }
 
         [Theory]
@@ -113,6 +158,20 @@ namespace NewsArchive.Tests.Security
             Assert.DoesNotContain("<script", html);
             Assert.DoesNotContain("javascript:", html);
             Assert.Contains("rel=\"nofollow noopener noreferrer\"", html);
+        }
+
+        private sealed class TestSession : ISession
+        {
+            private readonly Dictionary<string, byte[]> store = new();
+            public bool IsAvailable => true;
+            public string Id => "test";
+            public IEnumerable<string> Keys => store.Keys;
+            public void Clear() => store.Clear();
+            public Task CommitAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+            public Task LoadAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+            public void Remove(string key) => store.Remove(key);
+            public void Set(string key, byte[] value) => store[key] = value;
+            public bool TryGetValue(string key, out byte[] value) => store.TryGetValue(key, out value!);
         }
     }
 }

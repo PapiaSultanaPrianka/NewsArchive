@@ -19,7 +19,9 @@ namespace NewsArchive.Filters
             var http = context.HttpContext;
             if (!http.User.IsSignedIn())
             {
-                var returnUrl = $"{http.Request.PathBase}{http.Request.Path}{http.Request.QueryString}";
+                var returnUrl = HttpMethods.IsGet(http.Request.Method)
+                    ? $"{http.Request.PathBase}{http.Request.Path}{http.Request.QueryString}"
+                    : PageOfButton(http.Request);
                 context.Result = new RedirectToActionResult("Login", "Auth", new { returnUrl });
                 return;
             }
@@ -29,5 +31,8 @@ namespace NewsArchive.Filters
                 context.Result = new RedirectToActionResult("AccessDenied", "Auth", null);
             }
         }
+
+        private static string? PageOfButton(HttpRequest request) =>
+            Uri.TryCreate(request.Headers.Referer.ToString(), UriKind.Absolute, out var page) && page.Authority == request.Host.Value ? page.PathAndQuery : null;
     }
 }

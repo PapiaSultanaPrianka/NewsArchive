@@ -9,6 +9,8 @@ namespace NewsArchive.Controllers
 {
     public abstract class AppController : Controller
     {
+        protected int? CurrentRoleId => User.RoleId();
+
         protected string? CurrentEmail => User.Email();
 
         protected int? CurrentUserId => User.UserId();

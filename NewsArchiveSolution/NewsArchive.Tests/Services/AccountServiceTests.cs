@@ -109,5 +109,76 @@ namespace NewsArchive.Tests.Services
             Assert.Equal(3, Assert.Single(Users.Search("RAHIM")).UserId);
             Assert.Equal(3, Users.Search(" ").Count);
         }
+
+        [Fact]
+        public void Only_real_images_within_the_limit_are_stored()
+        {
+            var (storage, files) = Fake<IFileStorage>.Create();
+            var media = new MediaService(storage, data.Instance);
+            MediaUploadResultDTO Save(byte[] image) => media.SaveAvatar(new MemoryStream(image), image.Length);
+
+            Assert.EndsWith(".jpg", Save(TestImages.Jpeg()).Path);
+            Assert.EndsWith(".png", Save(TestImages.Png()).Path);
+            Assert.EndsWith(".gif", Save(TestImages.Gif()).Path);
+            Assert.EndsWith(".webp", Save(TestImages.Webp()).Path);
+            Assert.False(Save("<svg onload=alert(1)>"u8.ToArray().Concat(new byte[100]).ToArray()).Success);
+            Assert.False(Save("<!DOCTYPE html><script>alert(1)</script>"u8.ToArray().Concat(new byte[100]).ToArray()).Success);
+            Assert.False(media.SaveAvatar(new MemoryStream(), 0).Success);
+            Assert.False(media.SaveAvatar(new MemoryStream(new byte[10]), 10).Success);
+            Assert.False(media.SaveAvatar(new MemoryStream(), MediaLimits.MaxAvatarBytes + 1).Success);
+            Assert.False(media.SaveAvatar(new MemoryStream(new byte[MediaLimits.MaxAvatarBytes + 1]), 10).Success);
+            Assert.Equal(4, files.CountOf("Save"));
+        }
+
+        [Fact]
+        public void The_size_in_pixels_is_read_from_every_format()
+        {
+            var (storage, files) = Fake<IFileStorage>.Create();
+            var media = new MediaService(storage, data.Instance);
+            var formats = new Func<int, int, byte[]>[] { TestImages.Png, TestImages.Gif, TestImages.Jpeg, TestImages.Webp, TestImages.WebpLossless, TestImages.WebpExtended };
+            bool Save(byte[] image) => media.SaveAvatar(new MemoryStream(image), image.Length).Success;
+
+            Assert.All(formats, image =>
+            {
+                Assert.True(Save(image(8192, 40)));
+                Assert.True(Save(image(40, 8192)));
+                Assert.False(Save(image(8193, 40)));
+                Assert.False(Save(image(40, 8193)));
+                Assert.False(Save(image(40, 40)[..6].Concat(new byte[100]).ToArray()));
+            });
+            Assert.Equal(12, files.CountOf("Save"));
+        }
+
+        [Fact]
+        public void A_full_disk_gives_a_message_and_not_a_crash()
+        {
+            var (storage, files) = Fake<IFileStorage>.Create();
+            files.On("Save", _ => throw new IOException("The disk is full."));
+
+            Assert.False(new MediaService(storage, data.Instance).SaveAvatar(new MemoryStream(TestImages.Png()), 100).Success);
+        }
+
+        [Fact]
+        public void Only_canonical_unused_avatar_paths_can_ever_be_deleted()
+        {
+            var (storage, files) = Fake<IFileStorage>.Create();
+            files.On("Delete", _ => true);
+            var media = new MediaService(storage, data.Instance);
+            var name = Guid.NewGuid().ToString("N");
+            var avatar = $"/uploads/avatars/{name}.png";
+            string?[] unsafePaths =
+            {
+                null, "", "/images/brand/keep.png", "https://example.test/x.png", $"uploads/avatars/{name}.png", $"/UPLOADS/avatars/{name}.png",
+                $"/uploads/avatars/{name.ToUpperInvariant()}A.png", $"/uploads/avatars/../../{name}.png", $"/uploads//avatars/{name}.png",
+                $"%2Fuploads%2Favatars%2F{name}.png", avatar + ".exe", $"\\uploads\\avatars\\{name}.png"
+            };
+
+            Assert.All(unsafePaths, path => Assert.False(media.DeleteAvatarIfUnused(path)));
+            Assert.Equal(0, files.CountOf("Delete"));
+
+            Assert.True(media.DeleteAvatarIfUnused(avatar));
+            data.Users.On("UsesAvatar", _ => true);
+            Assert.False(media.DeleteAvatarIfUnused(avatar));
+        }
     }
 }

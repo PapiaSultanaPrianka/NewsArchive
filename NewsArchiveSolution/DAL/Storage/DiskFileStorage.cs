@@ -23,7 +23,17 @@ namespace DAL.Storage
             var target = UploadPath(relativePath);
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
             using var file = new FileStream(target, FileMode.CreateNew, FileAccess.Write, FileShare.None);
-            content.CopyTo(file);
+            try
+            {
+                content.CopyTo(file);
+                file.Flush();
+            }
+            catch
+            {
+                file.Dispose();
+                File.Delete(target);
+                throw;
+            }
         }
 
         public bool Delete(string relativePath)

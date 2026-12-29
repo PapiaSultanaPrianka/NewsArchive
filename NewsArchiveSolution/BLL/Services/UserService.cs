@@ -76,5 +76,10 @@ namespace BLL.Services
         {
             return repo.Delete(id);
         }
+
+        public bool SetAvatar(int userId, string? avatarPath, out string? previous)
+        {
+            return repo.UpdateAvatar(userId, avatarPath, out previous);
+        }
     }
 }

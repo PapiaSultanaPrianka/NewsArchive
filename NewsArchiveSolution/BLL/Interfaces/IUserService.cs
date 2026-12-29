@@ -19,5 +19,7 @@ namespace BLL.Interfaces
         bool UpdateName(int userId, string name);
 
         bool Delete(int id);
+
+        bool SetAvatar(int userId, string? avatarPath, out string? previous);
     }
 }

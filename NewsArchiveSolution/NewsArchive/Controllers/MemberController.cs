@@ -59,6 +59,7 @@ namespace NewsArchive.Controllers
         {
             var user = userService.GetByEmail(CurrentEmail);
             if (user == null) return NotFound();
+            ViewBag.ResetVerified = PasswordChanger.IsResetVerified(HttpContext.Session, user.UserId);
             return View(new ChangePasswordDTO { UserId = user.UserId, Email = user.Email });
         }
 
@@ -68,9 +69,10 @@ namespace NewsArchive.Controllers
             var userId = CurrentUserId ?? 0;
             obj.UserId = userId;
             obj.Email = CurrentEmail;
+            ViewBag.ResetVerified = PasswordChanger.IsResetVerified(HttpContext.Session, userId);
             if (!ModelState.IsValid) return View(obj);
 
-            switch (passwordChanger.Change(userId, CurrentEmail, obj))
+            switch (passwordChanger.Change(HttpContext.Session, userId, CurrentEmail, obj))
             {
                 case PasswordChanger.Outcome.Changed:
                     var refreshed = authService.GetUser(userId);

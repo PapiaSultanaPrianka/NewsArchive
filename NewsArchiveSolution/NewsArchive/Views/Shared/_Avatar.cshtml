@@ -3,7 +3,7 @@
 
 @{
     var name = string.IsNullOrWhiteSpace(Model.Name) ? "?" : Model.Name.Trim();
-    var initial = char.ToUpperInvariant(name[0]);
+    var initial = System.Text.Rune.ToUpperInvariant(name.EnumerateRunes().First()).ToString();
     var src = Urls.Image(Model.Path);
 }
 

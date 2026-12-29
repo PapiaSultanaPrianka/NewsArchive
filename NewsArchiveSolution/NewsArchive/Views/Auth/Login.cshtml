@@ -18,7 +18,10 @@
                 <span asp-validation-for="Email" class="text-danger small"></span>
             </div>
             <div class="mb-3">
-                <label asp-for="Password" class="form-label fw-semibold"></label>
+                <div class="d-flex justify-content-between">
+                    <label asp-for="Password" class="form-label fw-semibold"></label>
+                    <a asp-action="ForgetPassword" class="small">@L["Forgot password?"]</a>
+                </div>
                 <input asp-for="Password" type="password" class="form-control" autocomplete="current-password" />
                 <span asp-validation-for="Password" class="text-danger small"></span>
             </div>

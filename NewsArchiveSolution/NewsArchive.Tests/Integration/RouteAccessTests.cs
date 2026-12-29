@@ -12,6 +12,7 @@ namespace NewsArchive.Tests.Integration
     {
         private const string Admins = "1";
         private const string Members = "2,3";
+        private const string SignedIn = "1,2,3";
         private readonly AppFactory factory;
 
         public RouteAccessTests(AppFactory factory)
@@ -36,7 +37,9 @@ namespace NewsArchive.Tests.Integration
             ("GET", "/Member/Profile", Members),
             ("POST", "/Member/Profile", Members),
             ("GET", "/Member/ChangePassword", Members),
-            ("POST", "/Member/ChangePassword", Members)
+            ("POST", "/Member/ChangePassword", Members),
+            ("POST", "/Avatar/Upload", SignedIn),
+            ("POST", "/Avatar/Remove", SignedIn)
         };
 
         [Fact]

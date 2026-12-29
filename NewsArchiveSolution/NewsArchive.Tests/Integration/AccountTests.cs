@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Text.RegularExpressions;
 using BLL;
 using BLL.Interfaces;
@@ -24,6 +25,13 @@ namespace NewsArchive.Tests.Integration
         public AccountTests(AppFactory factory)
         {
             this.factory = factory;
+        }
+
+        private sealed class TempFolder : IDisposable
+        {
+            public string Root { get; } = Directory.CreateTempSubdirectory("meridian-test-").FullName;
+
+            public void Dispose() => Directory.Delete(Root, true);
         }
 
         [Fact]
@@ -252,6 +260,32 @@ namespace NewsArchive.Tests.Integration
 
             Assert.Equal(HttpStatusCode.TooManyRequests, codes[^1]);
             Assert.DoesNotContain(HttpStatusCode.TooManyRequests, codes.Take(RateLimits.AccountPerMinute));
+        }
+
+        [Fact]
+        public async Task A_password_is_reset_with_the_code_from_the_outbox()
+        {
+            using var folder = new TempFolder();
+            using var app = factory.WithWebHostBuilder(b => b.UseSetting("Email:OutboxFolder", folder.Root));
+            var reader = await NewAccount(app);
+            var client = Client(app);
+
+            await Post(client, "/Auth/ForgetPassword", new() { ["email"] = NewEmail("nobody") }, "/Auth/ForgetPassword");
+            Assert.Empty(Directory.GetFiles(folder.Root));
+
+            await Post(client, "/Auth/ForgetPassword", new() { ["email"] = reader.Email }, "/Auth/ForgetPassword");
+            var mail = await File.ReadAllTextAsync(Assert.Single(Directory.GetFiles(folder.Root)));
+            Assert.Contains("To: " + reader.Email, mail);
+            var code = Regex.Match(mail, @"\b\d{6}\b").Value;
+
+            var verified = await Post(client, "/Auth/VerifyOtp", new() { ["email"] = reader.Email, ["otp"] = code }, "/Auth/VerifyOtp?email=" + reader.Email);
+            Assert.Contains("/Member/ChangePassword", verified.Headers.Location!.OriginalString);
+            var changed = await Post(client, "/Member/ChangePassword", new() { ["PasswordHash"] = "Brand@New99", ["ConfPassword"] = "Brand@New99" });
+            Assert.Contains("/Member/Profile", changed.Headers.Location!.OriginalString);
+
+            Assert.Equal(HttpStatusCode.OK, (await SignIn(Client(app), reader.Email)).StatusCode);
+            Assert.Equal(HttpStatusCode.Redirect, (await SignIn(Client(app), reader.Email, "Brand@New99")).StatusCode);
+            Assert.Contains("/Auth/Login", (await reader.Client.GetAsync("/Member/Profile")).Headers.Location!.OriginalString);
         }
 
         [Fact]
@@ -593,13 +627,52 @@ namespace NewsArchive.Tests.Integration
             Assert.Equal(0, (int)AppFactory.Scalar("SELECT (SELECT COUNT(*) FROM Bookmarks WHERE UserId = @id) + (SELECT COUNT(*) FROM ReadingHistory WHERE UserId = @id)", ("@id", reader.UserId))!);
         }
 
+        private static byte[] Png() => TestImages.Png();
+
         [Fact]
-        public void The_lockout_is_one_instance_for_the_whole_app()
+        public async Task A_profile_picture_is_stored_replaced_and_removed()
+        {
+            using var folder = new TempFolder();
+            using var app = factory.WithWebHostBuilder(b => b.UseWebRoot(folder.Root));
+            var reader = await NewAccount(app);
+            async Task Upload(byte[] bytes)
+            {
+                var image = new ByteArrayContent(bytes);
+                image.Headers.ContentType = new MediaTypeHeaderValue("image/png");
+                await reader.Client.PostAsync("/Avatar/Upload", new MultipartFormDataContent
+                {
+                    { image, "photo", "photo.png" },
+                    { new StringContent(await Token(reader.Client, "/")), "__RequestVerificationToken" }
+                });
+            }
+            string? Stored() => AppFactory.Scalar("SELECT AvatarPath FROM Users WHERE UserId = @id", ("@id", reader.UserId)) as string;
+            string FileOf(string path) => Path.Combine(folder.Root, path.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
+
+            await Upload(new byte[200]);
+            Assert.Null(Stored());
+
+            await Upload(Png());
+            var first = Stored()!;
+            Assert.Equal(Png(), await File.ReadAllBytesAsync(FileOf(first)));
+
+            await Upload(Png());
+            var second = Stored()!;
+            Assert.False(File.Exists(FileOf(first)));
+            Assert.True(File.Exists(FileOf(second)));
+
+            await Post(reader.Client, "/Avatar/Remove", new());
+            Assert.Null(Stored());
+            Assert.False(File.Exists(FileOf(second)));
+        }
+
+        [Fact]
+        public void Lockout_and_reset_stores_are_one_instance_for_the_whole_app()
         {
             using var first = factory.Services.CreateScope();
             using var second = factory.Services.CreateScope();
 
             Assert.Same(first.ServiceProvider.GetRequiredService<LoginThrottle>(), second.ServiceProvider.GetRequiredService<LoginThrottle>());
+            Assert.Same(first.ServiceProvider.GetRequiredService<PasswordResetStore>(), second.ServiceProvider.GetRequiredService<PasswordResetStore>());
         }
     }
 }

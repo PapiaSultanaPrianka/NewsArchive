@@ -82,6 +82,20 @@ namespace DAL.Repos
                 .ExecuteUpdate(s => s.SetProperty(u => u.PasswordHash, passwordHash)) > 0;
         }
 
+        public bool UsesAvatar(string avatarPath)
+        {
+            return db.Users.Any(u => u.AvatarPath == avatarPath);
+        }
+
+        public bool UpdateAvatar(int userId, string? avatarPath, out string? previous)
+        {
+            var replaced = db.Database
+                .SqlQuery<string?>($"UPDATE Users SET AvatarPath = {avatarPath} OUTPUT deleted.AvatarPath AS Value WHERE UserId = {userId}")
+                .ToList();
+            previous = replaced.FirstOrDefault();
+            return replaced.Count > 0;
+        }
+
         public User? GetByEmail(string? email)
         {
             if (string.IsNullOrEmpty(email)) return null;

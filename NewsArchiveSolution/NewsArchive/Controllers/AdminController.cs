@@ -16,14 +16,16 @@ namespace NewsArchive.Controllers
         private readonly IRoleService roleService;
         private readonly IAuthService authService;
         private readonly PasswordChanger passwordChanger;
+        private readonly IMediaService mediaService;
 
-        public AdminController(IUserService userService, IRoleService roleService, IAuthService authService, PasswordChanger passwordChanger, IStringLocalizer<SharedResource> localizer)
+        public AdminController(IUserService userService, IRoleService roleService, IAuthService authService, PasswordChanger passwordChanger, IMediaService mediaService, IStringLocalizer<SharedResource> localizer)
         {
             L = localizer;
             this.userService = userService;
             this.roleService = roleService;
             this.authService = authService;
             this.passwordChanger = passwordChanger;
+            this.mediaService = mediaService;
         }
 
         [HttpGet]
@@ -75,6 +77,7 @@ namespace NewsArchive.Controllers
         {
             var user = userService.GetByEmail(CurrentEmail);
             if (user == null) return NotFound();
+            ViewBag.ResetVerified = PasswordChanger.IsResetVerified(HttpContext.Session, user.UserId);
             return View(new ChangePasswordDTO { UserId = user.UserId, Email = user.Email });
         }
 
@@ -84,9 +87,10 @@ namespace NewsArchive.Controllers
             var userId = CurrentUserId ?? 0;
             obj.UserId = userId;
             obj.Email = CurrentEmail;
+            ViewBag.ResetVerified = PasswordChanger.IsResetVerified(HttpContext.Session, userId);
             if (!ModelState.IsValid) return View(obj);
 
-            switch (passwordChanger.Change(userId, CurrentEmail, obj))
+            switch (passwordChanger.Change(HttpContext.Session, userId, CurrentEmail, obj))
             {
                 case PasswordChanger.Outcome.Changed:
                     var refreshed = authService.GetUser(userId);
@@ -199,10 +203,14 @@ namespace NewsArchive.Controllers
             if (Decision != "Yes")
                 return RedirectToAction("AllUser");
 
+            var picture = userService.Get(id)?.AvatarPath;
             if (id == CurrentUserId)
                 Flash("danger", "You cannot delete your own account.");
             else if (userService.Delete(id))
+            {
+                mediaService.DeleteAvatarIfUnused(picture);
                 Flash("success", "User deleted.");
+            }
             else if (userService.Get(id) == null)
                 Flash("danger", "User not found");
             else

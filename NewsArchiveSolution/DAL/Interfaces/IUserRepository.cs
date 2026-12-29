@@ -17,5 +17,9 @@ namespace DAL.Interfaces
         Dictionary<int, string> GetNames(IEnumerable<int> ids);
 
         bool UpdatePasswordHash(int userId, string passwordHash);
+
+        bool UpdateAvatar(int userId, string? avatarPath, out string? previous);
+
+        bool UsesAvatar(string avatarPath);
     }
 }
