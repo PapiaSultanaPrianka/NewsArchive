@@ -1,16 +1,23 @@
 using BLL;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Localization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.DataAnnotations;
 using Microsoft.Extensions.WebEncoders;
+using NewsArchive;
+using NewsArchive.Auth;
 using NewsArchive.Health;
 using NewsArchive.Seo;
 using System.Globalization;
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
+using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 var isDevelopment = builder.Environment.IsDevelopment();
 SiteClock.Use(builder.Configuration["Site:TimeZone"]);
+var secureCookies = isDevelopment ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
 
 builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
 builder.Host.UseDefaultServiceProvider(options =>
@@ -19,12 +26,64 @@ builder.Host.UseDefaultServiceProvider(options =>
     options.ValidateOnBuild = true;
 });
 
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(30);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+    options.Cookie.SecurePolicy = secureCookies;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.Name = "Meridian.Session";
+});
+
+builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<LoginThrottle>();
+builder.Services.AddScoped<CookieSessionValidator>();
+builder.Services.AddAntiforgery(options =>
+{
+    options.Cookie.Name = "Meridian.Antiforgery";
+    options.Cookie.SecurePolicy = secureCookies;
+    options.Cookie.SameSite = SameSiteMode.Strict;
+});
+
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/Auth/Login";
+        options.LogoutPath = "/Auth/Logout";
+        options.AccessDeniedPath = "/Auth/AccessDenied";
+        options.Cookie.Name = "Meridian.Auth";
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.Cookie.SecurePolicy = secureCookies;
+        options.ExpireTimeSpan = TimeSpan.FromHours(8);
+        options.SlidingExpiration = true;
+        options.EventsType = typeof(CookieSessionValidator);
+    });
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy(RateLimits.Account, context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = RateLimits.AccountPerMinute, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+});
+
 builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database");
 
 builder.Services.Configure<WebEncoderOptions>(options => options.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
 builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddSingleton<IValidationAttributeAdapterProvider, UniqueEmailAdapterProvider>();
+builder.Services.AddControllersWithViews(options =>
+{
+    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+})
+.AddDataAnnotationsLocalization(options =>
+{
+    options.DataAnnotationLocalizerProvider = (type, factory) => factory.Create(typeof(SharedResource));
+});
 
 var supportedCultures = AppLanguages.All.Select(code => new CultureInfo(code)).ToList();
 builder.Services.Configure<RequestLocalizationOptions>(options =>
@@ -113,6 +172,8 @@ app.Use(async (context, next) =>
     headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=(), usb=()";
     headers["Cross-Origin-Opener-Policy"] = "same-origin";
     headers["Content-Security-Policy"] = contentSecurityPolicy;
+    if (context.Request.Path.StartsWithSegments("/Auth"))
+        headers.CacheControl = "no-store";
     await next();
 });
 
@@ -146,6 +207,14 @@ app.Use(async (context, next) =>
 });
 
 app.UseRouting();
+
+app.UseRateLimiter();
+
+app.UseSession();
+
+app.UseAuthentication();
+
+app.UseAuthorization();
 
 app.MapStaticAssets();
 

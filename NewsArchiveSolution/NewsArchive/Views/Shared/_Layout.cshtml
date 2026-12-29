@@ -20,10 +20,15 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     @await RenderSectionAsync("Head", required: false)
 </head>
-<body>
+<body data-show-password="@L["Show password"]" data-hide-password="@L["Hide password"]">
     <a class="skip-link" href="#main">@L["Skip to main content"]</a>
 
     <partial name="_Navigation" />
+
+    @if (TempData["Msg"] is string flashMessage)
+    {
+        <div class="alert alert-@(TempData["Class"] as string ?? "info") flash text-center" role="status">@L[flashMessage]</div>
+    }
 
     <main id="main" role="main">
         @RenderBody()

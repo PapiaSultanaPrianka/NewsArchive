@@ -4,6 +4,7 @@
 @{
     var site = SiteConfig.Value;
     var lang = UiLanguage.Current;
+    var isLoggedIn = User.IsSignedIn();
     var isHome = Context.Request.Path.Value is null or "" or "/";
 }
 
@@ -21,6 +22,25 @@
                 <button type="button" class="btn" data-theme-value="light" title="@L["Light"]" aria-label="@L["Light"]"><i class="bi bi-sun"></i></button>
                 <button type="button" class="btn" data-theme-value="dark" title="@L["Dark"]" aria-label="@L["Dark"]"><i class="bi bi-moon-stars"></i></button>
                 <button type="button" class="btn" data-theme-value="system" title="@L["System"]" aria-label="@L["System"]"><i class="bi bi-circle-half"></i></button>
+            </div>
+            <div class="d-flex align-items-center">
+                @if (!isLoggedIn)
+                {
+                    <a asp-controller="Auth" asp-action="Login" rel="nofollow">@L["Sign in"]</a>
+                    <span class="divider">|</span>
+                    <a asp-controller="Auth" asp-action="Create" rel="nofollow">@L["Create account"]</a>
+                }
+                else
+                {
+                    <span class="d-inline-flex align-items-center gap-2">
+                        @await Html.PartialAsync("_Avatar", (User.DisplayName() ?? string.Empty, User.AvatarPath(), "avatar-xs"))
+                        <span class="d-none d-sm-inline">@L["Signed in as {0}", L[AppRoles.Name(User.RoleId())]]</span>
+                    </span>
+                    <span class="divider d-none d-sm-inline">|</span>
+                    <form asp-controller="Auth" asp-action="Logout" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-link p-0 topbar-link">@L["Sign out"]</button>
+                    </form>
+                }
             </div>
         </div>
     </div>

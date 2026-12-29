@@ -20,7 +20,7 @@ namespace NewsArchive.Tests.Integration
         {
             var response = await factory.CreateClient().GetAsync("/?lang=bn");
 
-            Assert.Contains("httponly", response.Headers.GetValues("Set-Cookie").Single());
+            Assert.Contains("httponly", response.Headers.GetValues("Set-Cookie").Single(c => c.StartsWith(".AspNetCore.Culture=", StringComparison.Ordinal)));
         }
 
         [Theory]

@@ -195,12 +195,26 @@ img {
   font-size: .8rem;
 }
 
-.topbar a {
+.topbar a,
+.topbar .topbar-link {
   color: #e2e8f0;
 }
 
-.topbar a:hover {
+.topbar .topbar-link {
+  font-size: inherit;
+  text-decoration: none;
+  vertical-align: baseline;
+  border: 0;
+}
+
+.topbar a:hover,
+.topbar .topbar-link:hover {
   color: #fff;
+}
+
+.topbar .divider {
+  opacity: .35;
+  margin: 0 .5rem;
 }
 
 .masthead {
@@ -286,6 +300,13 @@ img {
 .sitenav .nav-link.active {
   color: var(--accent);
   border-bottom-color: var(--accent);
+}
+
+.flash {
+  border-radius: 0;
+  margin: 0;
+  border-left: 0;
+  border-right: 0;
 }
 
 .section-head {
@@ -618,6 +639,16 @@ img {
   font-size: .8rem;
 }
 
+.auth-card {
+  max-width: 440px;
+  margin: 3rem auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 2rem;
+  box-shadow: var(--shadow);
+  background: var(--paper);
+}
+
 @media (max-width: 991.98px) {
   .sitenav .nav-link {
     border-bottom: 0;
@@ -687,6 +718,29 @@ img {
   }
 }
 
+.password-field .form-control {
+  border-right: 0;
+}
+
+.password-toggle {
+  border: 1px solid var(--line-strong);
+  border-left: 0;
+  background: var(--paper);
+  color: var(--muted);
+  padding: 0 .85rem;
+}
+
+.password-toggle:hover,
+.password-toggle:focus-visible {
+  color: var(--accent);
+  background: var(--paper-2);
+}
+
+.password-field:focus-within .form-control,
+.password-field:focus-within .password-toggle {
+  border-color: var(--accent);
+}
+
 .avatar {
   flex: 0 0 auto;
   border-radius: 50%;
@@ -703,10 +757,21 @@ img {
   line-height: 1;
 }
 
+.avatar-xs {
+  width: 24px;
+  height: 24px;
+  font-size: .7rem;
+}
+
 .avatar-md {
   width: 40px;
   height: 40px;
   font-size: .95rem;
+}
+
+.topbar .avatar-initial {
+  background: var(--accent);
+  color: var(--chrome);
 }
 
 :root {
@@ -1043,6 +1108,10 @@ img {
 .btn-dark:active {
   transform: translateY(1px);
   box-shadow: inset 0 2px 4px rgba(0, 0, 0, .25);
+}
+
+.auth-card {
+  box-shadow: var(--depth-3);
 }
 
 .reveal-ready {

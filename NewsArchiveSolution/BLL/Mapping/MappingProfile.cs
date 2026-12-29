@@ -1,5 +1,6 @@
 using AutoMapper;
 using BLL.DTOs;
+using BLL.Security;
 using DAL.EF.Tables;
 
 namespace BLL.Mapping
@@ -11,7 +12,14 @@ namespace BLL.Mapping
         public MappingProfile()
         {
             CreateMap<Article, ArticleDTO>().MaxDepth(MaxDepth);
-            CreateMap<User, UserDTO>().MaxDepth(MaxDepth);
+            CreateMap<User, UserDTO>()
+                .MaxDepth(MaxDepth)
+                .ForMember(d => d.PasswordHash, o => o.Ignore())
+                .ForMember(d => d.ConfPassword, o => o.Ignore());
+            CreateMap<User, AuthUserDTO>()
+                .MaxDepth(MaxDepth)
+                .ForMember(d => d.RoleName, o => o.MapFrom(s => AppRoles.Name(s.RoleId)))
+                .ForMember(d => d.SecurityStamp, o => o.MapFrom(s => PasswordHasher.Stamp(s.PasswordHash)));
         }
     }
 }

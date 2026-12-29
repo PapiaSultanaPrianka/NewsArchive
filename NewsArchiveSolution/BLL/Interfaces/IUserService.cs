@@ -6,6 +6,10 @@ namespace BLL.Interfaces
     {
         UserDTO? Get(int id);
 
+        UserDTO? GetByEmail(string? email);
+
         Dictionary<int, string> GetNames(IEnumerable<int> ids);
+
+        bool Create(UserDTO user);
     }
 }

@@ -12,8 +12,20 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="Access denied" xml:space="preserve">
+    <value>প্রবেশাধিকার নেই</value>
+  </data>
+  <data name="Admin" xml:space="preserve">
+    <value>অ্যাডমিন</value>
+  </data>
   <data name="All rights reserved." xml:space="preserve">
     <value>সর্বস্বত্ব সংরক্ষিত।</value>
+  </data>
+  <data name="Already have an account?" xml:space="preserve">
+    <value>আগে থেকেই অ্যাকাউন্ট আছে?</value>
+  </data>
+  <data name="Author" xml:space="preserve">
+    <value>লেখক</value>
   </data>
   <data name="Breadcrumb" xml:space="preserve">
     <value>অবস্থান</value>
@@ -21,20 +33,65 @@
   <data name="By" xml:space="preserve">
     <value>লিখেছেন</value>
   </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>বাতিল</value>
+  </data>
   <data name="Check back soon for the latest reporting." xml:space="preserve">
     <value>সর্বশেষ সংবাদের জন্য শিগগির আবার দেখুন।</value>
+  </data>
+  <data name="Confirm password" xml:space="preserve">
+    <value>পাসওয়ার্ড আবার লিখুন</value>
+  </data>
+  <data name="Confirm password is required" xml:space="preserve">
+    <value>পাসওয়ার্ড আবার লিখুন</value>
   </data>
   <data name="Copy link" xml:space="preserve">
     <value>লিংক কপি করুন</value>
   </data>
+  <data name="Create account" xml:space="preserve">
+    <value>অ্যাকাউন্ট খুলুন</value>
+  </data>
+  <data name="Create an account" xml:space="preserve">
+    <value>নতুন অ্যাকাউন্ট খুলুন</value>
+  </data>
   <data name="Dark" xml:space="preserve">
     <value>ডার্ক</value>
+  </data>
+  <data name="Do you want to sign out of this browser?" xml:space="preserve">
+    <value>এই ব্রাউজার থেকে লগ-আউট করতে চান?</value>
+  </data>
+  <data name="Email" xml:space="preserve">
+    <value>ইমেইল</value>
+  </data>
+  <data name="Email already exists. Please use a different email address." xml:space="preserve">
+    <value>এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট খোলা হয়েছে। অন্য ইমেইল ব্যবহার করুন।</value>
+  </data>
+  <data name="Email is required" xml:space="preserve">
+    <value>ইমেইল প্রয়োজন</value>
+  </data>
+  <data name="Email must be at most 150 characters" xml:space="preserve">
+    <value>ইমেইল ১৫০ অক্ষরের বেশি হতে পারবে না</value>
+  </data>
+  <data name="Failed to create user" xml:space="preserve">
+    <value>ব্যবহারকারী তৈরি করা যায়নি</value>
   </data>
   <data name="Go to the homepage" xml:space="preserve">
     <value>প্রথম পাতায় যান</value>
   </data>
+  <data name="Guest" xml:space="preserve">
+    <value>অতিথি</value>
+  </data>
+  <data name="Hide password" xml:space="preserve">
+    <value>পাসওয়ার্ড লুকান</value>
+  </data>
   <data name="Home" xml:space="preserve">
     <value>প্রচ্ছদ</value>
+  </data>
+  <data name="Invalid email format" xml:space="preserve">
+    <value>ইমেইলের ধরন সঠিক নয়</value>
+  </data>
+  <data name="Invalid username/email or password" xml:space="preserve">
+    <value>ইমেইল বা পাসওয়ার্ড সঠিক নয়</value>
   </data>
   <data name="Language" xml:space="preserve">
     <value>ভাষা</value>
@@ -48,11 +105,26 @@
   <data name="Light" xml:space="preserve">
     <value>লাইট</value>
   </data>
+  <data name="Logged out successfully" xml:space="preserve">
+    <value>আপনি লগ-আউট করেছেন</value>
+  </data>
   <data name="Main" xml:space="preserve">
     <value>প্রধান মেনু</value>
   </data>
   <data name="More stories" xml:space="preserve">
     <value>আরও সংবাদ</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>নাম</value>
+  </data>
+  <data name="Name is required" xml:space="preserve">
+    <value>নাম প্রয়োজন</value>
+  </data>
+  <data name="Name must be between 2 and 100 characters" xml:space="preserve">
+    <value>নাম ২ থেকে ১০০ অক্ষরের মধ্যে হতে হবে</value>
+  </data>
+  <data name="New here?" xml:space="preserve">
+    <value>নতুন এসেছেন?</value>
   </data>
   <data name="News" xml:space="preserve">
     <value>সংবাদ</value>
@@ -69,11 +141,53 @@
   <data name="Pages" xml:space="preserve">
     <value>পাতা</value>
   </data>
+  <data name="Password" xml:space="preserve">
+    <value>পাসওয়ার্ড</value>
+  </data>
+  <data name="Password is required" xml:space="preserve">
+    <value>পাসওয়ার্ড প্রয়োজন</value>
+  </data>
+  <data name="Password must be between 8 and 500 characters" xml:space="preserve">
+    <value>পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে</value>
+  </data>
+  <data name="Password must contain at least one letter and one number" xml:space="preserve">
+    <value>পাসওয়ার্ডে অন্তত একটি অক্ষর ও একটি সংখ্যা থাকতে হবে</value>
+  </data>
+  <data name="Passwords do not match" xml:space="preserve">
+    <value>দুটি পাসওয়ার্ড মেলেনি</value>
+  </data>
+  <data name="Reader" xml:space="preserve">
+    <value>পাঠক</value>
+  </data>
+  <data name="Role" xml:space="preserve">
+    <value>ভূমিকা</value>
+  </data>
+  <data name="Role ID must be greater than 0" xml:space="preserve">
+    <value>ভূমিকার আইডি ০-এর বেশি হতে হবে</value>
+  </data>
+  <data name="Role is required" xml:space="preserve">
+    <value>ভূমিকা বেছে নিন</value>
+  </data>
   <data name="Share on {0}" xml:space="preserve">
     <value>{0}-এ শেয়ার করুন</value>
   </data>
   <data name="Share this article" xml:space="preserve">
     <value>সংবাদটি শেয়ার করুন</value>
+  </data>
+  <data name="Show password" xml:space="preserve">
+    <value>পাসওয়ার্ড দেখুন</value>
+  </data>
+  <data name="Sign in" xml:space="preserve">
+    <value>লগ-ইন</value>
+  </data>
+  <data name="Sign in with another account" xml:space="preserve">
+    <value>অন্য অ্যাকাউন্টে সাইন ইন করুন</value>
+  </data>
+  <data name="Sign out" xml:space="preserve">
+    <value>লগ-আউট</value>
+  </data>
+  <data name="Signed in as {0}" xml:space="preserve">
+    <value>{0} হিসেবে লগ-ইন</value>
   </data>
   <data name="Skip to main content" xml:space="preserve">
     <value>মূল কনটেন্টে যান</value>
@@ -96,17 +210,32 @@
   <data name="Toggle navigation" xml:space="preserve">
     <value>মেনু খুলুন</value>
   </data>
+  <data name="Too many failed attempts. Try again in 15 minutes." xml:space="preserve">
+    <value>অনেকবার ভুল চেষ্টা হয়েছে। ১৫ মিনিট পরে আবার চেষ্টা করুন।</value>
+  </data>
   <data name="Top stories" xml:space="preserve">
     <value>প্রধান সংবাদ</value>
   </data>
+  <data name="User created successfully" xml:space="preserve">
+    <value>ব্যবহারকারী তৈরি হয়েছে</value>
+  </data>
   <data name="We couldn't load this page. Please try again in a moment." xml:space="preserve">
     <value>পাতাটি লোড করা যায়নি। কিছুক্ষণ পর আবার চেষ্টা করুন।</value>
+  </data>
+  <data name="Your account does not have permission to open this page." xml:space="preserve">
+    <value>এই পাতাটি খোলার অনুমতি আপনার অ্যাকাউন্টে নেই।</value>
   </data>
   <data name="{0} home" xml:space="preserve">
     <value>{0} প্রচ্ছদ</value>
   </data>
   <data name="{0} min read" xml:space="preserve">
     <value>{0} মিনিটে পড়ুন</value>
+  </data>
+  <data name="Join readers who follow and save the news." xml:space="preserve">
+    <value>যাঁরা সংবাদ পড়েন ও সংরক্ষণ করেন, তাঁদের সঙ্গে যোগ দিন।</value>
+  </data>
+  <data name="Welcome back. Sign in to save stories and manage your account." xml:space="preserve">
+    <value>আবার স্বাগতম। সংবাদ সংরক্ষণ করতে ও অ্যাকাউন্ট পরিচালনা করতে লগ-ইন করুন।</value>
   </data>
   <data name="The Meridian Newsfolio publishes news from Bangladesh and around the world, in English and Bangla." xml:space="preserve">
     <value>দ্য মেরিডিয়ান নিউজফোলিও বাংলাদেশ ও বিশ্বের সংবাদ ইংরেজি ও বাংলায় প্রকাশ করে।</value>
