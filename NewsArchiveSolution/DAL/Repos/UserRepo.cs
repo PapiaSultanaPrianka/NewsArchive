@@ -30,6 +30,13 @@ namespace DAL.Repos
             }
         }
 
+        public bool UpdateName(int userId, string name)
+        {
+            return db.Users
+                .Where(u => u.UserId == userId)
+                .ExecuteUpdate(s => s.SetProperty(u => u.Name, name)) > 0;
+        }
+
         public bool UpdatePasswordHash(int userId, string passwordHash)
         {
             return db.Users

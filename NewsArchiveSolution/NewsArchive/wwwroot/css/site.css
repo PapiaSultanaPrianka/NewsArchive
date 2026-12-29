@@ -302,6 +302,21 @@ img {
   border-bottom-color: var(--accent);
 }
 
+.sitenav .dropdown-menu {
+  border-radius: 0 0 var(--radius) var(--radius);
+  border-color: var(--line);
+  box-shadow: var(--shadow);
+}
+
+.sitenav .dropdown-item {
+  font-size: .9rem;
+  padding: .5rem 1.1rem;
+}
+
+.sitenav .dropdown-item:active {
+  background: var(--accent);
+}
+
 .flash {
   border-radius: 0;
   margin: 0;

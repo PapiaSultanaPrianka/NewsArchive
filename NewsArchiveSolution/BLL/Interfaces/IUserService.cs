@@ -11,5 +11,7 @@ namespace BLL.Interfaces
         Dictionary<int, string> GetNames(IEnumerable<int> ids);
 
         bool Create(UserDTO user);
+
+        bool UpdateName(int userId, string name);
     }
 }

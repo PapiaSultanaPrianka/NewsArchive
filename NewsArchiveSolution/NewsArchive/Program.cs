@@ -70,6 +70,8 @@ builder.Services.AddRateLimiter(options =>
         _ => new FixedWindowRateLimiterOptions { PermitLimit = RateLimits.AccountPerMinute, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
 });
 
+builder.Services.AddScoped<PasswordChanger>();
+
 builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database");
 
 builder.Services.Configure<WebEncoderOptions>(options => options.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
@@ -172,7 +174,7 @@ app.Use(async (context, next) =>
     headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=(), usb=()";
     headers["Cross-Origin-Opener-Policy"] = "same-origin";
     headers["Content-Security-Policy"] = contentSecurityPolicy;
-    if (context.Request.Path.StartsWithSegments("/Auth"))
+    if (context.Request.Path.StartsWithSegments("/Auth") || context.Request.Path.StartsWithSegments("/Member"))
         headers.CacheControl = "no-store";
     await next();
 });

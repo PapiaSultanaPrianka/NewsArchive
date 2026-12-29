@@ -49,5 +49,10 @@ namespace BLL.Services
                 CreatedAt = SiteClock.Now
             });
         }
+
+        public bool UpdateName(int userId, string name)
+        {
+            return repo.UpdateName(userId, name.Trim());
+        }
     }
 }

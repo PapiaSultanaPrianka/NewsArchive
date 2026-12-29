@@ -6,6 +6,8 @@ namespace DAL.Interfaces
     {
         bool Create(User user);
 
+        bool UpdateName(int userId, string name);
+
         User? GetByEmail(string? email);
 
         Dictionary<int, string> GetNames(IEnumerable<int> ids);

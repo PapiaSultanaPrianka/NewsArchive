@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using AutoMapper;
 using BLL.DTOs;
 using BLL.Interfaces;
@@ -44,6 +45,23 @@ namespace BLL.Services
         public AuthUserDTO? GetUser(int userId)
         {
             return mapper.Map<AuthUserDTO?>(userRepo.Get(userId));
+        }
+
+        public bool ChangePassword(int userId, string newPassword)
+        {
+            if (string.IsNullOrEmpty(newPassword) || !Regex.IsMatch(newPassword, PasswordHasher.StrongPasswordPattern)) return false;
+            return userRepo.UpdatePasswordHash(userId, PasswordHasher.Hash(newPassword));
+        }
+
+        public bool VerifyPassword(int userId, string? password)
+        {
+            var user = userRepo.Get(userId);
+            if (user == null || string.IsNullOrEmpty(password))
+            {
+                PasswordHasher.SimulateVerify(password);
+                return false;
+            }
+            return PasswordHasher.Verify(password, user.PasswordHash, out _);
         }
     }
 }

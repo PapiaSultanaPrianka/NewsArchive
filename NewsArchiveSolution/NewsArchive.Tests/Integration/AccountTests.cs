@@ -1,11 +1,16 @@
 using System.Net;
+using System.Text.RegularExpressions;
 using BLL;
+using BLL.Interfaces;
+using BLL.Services;
 using DAL.EF.Tables;
 using DAL.Interfaces;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using NewsArchive.Auth;
+using NewsArchive.Tests.Support;
 using static NewsArchive.Tests.Integration.TestSite;
 
 namespace NewsArchive.Tests.Integration
@@ -239,6 +244,159 @@ namespace NewsArchive.Tests.Integration
 
             Assert.Equal(HttpStatusCode.TooManyRequests, codes[^1]);
             Assert.DoesNotContain(HttpStatusCode.TooManyRequests, codes.Take(RateLimits.AccountPerMinute));
+        }
+
+        [Fact]
+        public async Task A_password_change_needs_the_current_password()
+        {
+            var reader = await NewAccount(factory);
+
+            var wrong = await Post(reader.Client, "/Member/ChangePassword", new() { ["CurrentPassword"] = "Wrong@Pass1", ["PasswordHash"] = "Brand@New99", ["ConfPassword"] = "Brand@New99" });
+
+            Assert.Contains("Your current password is not correct.", await wrong.Content.ReadAsStringAsync());
+            Assert.Equal(HttpStatusCode.Redirect, (await SignIn(Client(factory), reader.Email)).StatusCode);
+        }
+
+        [Fact]
+        public async Task A_member_changes_only_their_own_name()
+        {
+            var reader = await NewAccount(factory);
+            var other = await NewAccount(factory);
+
+            var saved = await Post(reader.Client, "/Member/Profile", new()
+            {
+                ["Name"] = "  নাদিয়া রহমান  ",
+                ["UserId"] = other.UserId.ToString(),
+                ["Email"] = other.Email,
+                ["RoleId"] = AppRoles.Admin.ToString()
+            });
+
+            Assert.Contains("/Member/Profile", saved.Headers.Location!.OriginalString);
+            string Row(int id) => (string)AppFactory.Scalar("SELECT CONCAT(Name, '|', Email, '|', RoleId) FROM Users WHERE UserId = @id", ("@id", id))!;
+            Assert.Equal($"নাদিয়া রহমান|{reader.Email}|{AppRoles.Reader}", Row(reader.UserId));
+            Assert.Equal($"Test User|{other.Email}|{AppRoles.Reader}", Row(other.UserId));
+            Assert.Contains("value=\"নাদিয়া রহমান\"", await reader.Client.GetStringAsync("/Member/Profile"));
+        }
+
+        [Fact]
+        public async Task A_name_outside_the_limits_is_not_saved()
+        {
+            var reader = await NewAccount(factory);
+
+            foreach (var name in new[] { "", "   ", " R ", new string('n', 101) })
+                Assert.Equal(HttpStatusCode.OK, (await Post(reader.Client, "/Member/Profile", new() { ["Name"] = name })).StatusCode);
+
+            Assert.Equal("Test User", AppFactory.Scalar("SELECT Name FROM Users WHERE UserId = @id", ("@id", reader.UserId)));
+        }
+
+        [Theory]
+        [InlineData("/Member/Profile", AppRoles.Author, AppRoles.Reader)]
+        public async Task Saving_a_name_never_brings_back_an_old_role(string page, int oldRole, int newRole)
+        {
+            using var app = factory.WithWebHostBuilder(b => b.ConfigureTestServices(services => services.AddScoped(provider =>
+            {
+                var real = ActivatorUtilities.CreateInstance<UserService>(provider);
+                var (users, control) = Fake<IUserService>.Create();
+                foreach (var method in typeof(IUserService).GetMethods())
+                    control.On(method.Name, args => method.Invoke(real, args));
+                control.On(nameof(IUserService.Get), args =>
+                {
+                    var user = real.Get((int)args[0]!);
+                    AppFactory.Execute("UPDATE Users SET RoleId = @role WHERE UserId = @id", ("@role", newRole), ("@id", args[0]!));
+                    return user;
+                });
+                return users;
+            })));
+            var member = await NewAccount(app, oldRole);
+
+            await Post(member.Client, page, new() { ["Name"] = "Renamed" });
+
+            Assert.Equal("Renamed|" + newRole, AppFactory.Scalar("SELECT CONCAT(Name, '|', RoleId) FROM Users WHERE UserId = @id", ("@id", member.UserId)));
+        }
+
+        [Fact]
+        public async Task A_new_password_signs_out_other_devices_only()
+        {
+            var reader = await NewAccount(factory);
+            var phone = Client(factory);
+            await SignIn(phone, reader.Email);
+
+            var changed = await Post(reader.Client, "/Member/ChangePassword", new() { ["CurrentPassword"] = Password, ["PasswordHash"] = "Brand@New99", ["ConfPassword"] = "Brand@New99" });
+
+            Assert.Contains("/Member/Profile", changed.Headers.Location!.OriginalString);
+            Assert.Equal(HttpStatusCode.OK, (await reader.Client.GetAsync("/Member/Profile")).StatusCode);
+            Assert.Contains("/Auth/Login", (await phone.GetAsync("/Member/Profile")).Headers.Location!.OriginalString);
+            Assert.Equal(HttpStatusCode.OK, (await SignIn(Client(factory), reader.Email)).StatusCode);
+            Assert.Equal(HttpStatusCode.Redirect, (await SignIn(Client(factory), reader.Email, "Brand@New99")).StatusCode);
+        }
+
+        [Fact]
+        public async Task Weak_or_unconfirmed_new_passwords_are_refused()
+        {
+            var reader = await NewAccount(factory);
+
+            foreach (var (password, confirm) in new[] { ("short1", "short1"), ("onlyletters", "onlyletters"), ("12345678", "12345678"), ("Brand@New99", "Brand@New98"), ("", "") })
+                Assert.Equal(HttpStatusCode.OK, (await Post(reader.Client, "/Member/ChangePassword", new() { ["CurrentPassword"] = Password, ["PasswordHash"] = password, ["ConfPassword"] = confirm })).StatusCode);
+
+            Assert.Equal(HttpStatusCode.Redirect, (await SignIn(Client(factory), reader.Email)).StatusCode);
+        }
+
+        [Fact]
+        public async Task Tries_at_the_current_password_are_limited()
+        {
+            var reader = await NewAccount(factory);
+            Task<HttpResponseMessage> Change(string current) => Post(reader.Client, "/Member/ChangePassword", new() { ["CurrentPassword"] = current, ["PasswordHash"] = "Brand@New99", ["ConfPassword"] = "Brand@New99" });
+
+            for (var i = 0; i < LoginThrottle.MaxFailures; i++)
+                Assert.Contains("Your current password is not correct.", await (await Change("Wrong@Pass" + i)).Content.ReadAsStringAsync());
+
+            Assert.Contains("Too many failed attempts.", await (await Change(Password)).Content.ReadAsStringAsync());
+        }
+
+        [Fact]
+        public async Task An_empty_current_password_gets_a_bangla_message()
+        {
+            var reader = await NewAccount(factory);
+
+            var html = await reader.Client.GetStringAsync("/Member/ChangePassword?lang=bn");
+
+            Assert.Contains("data-val-required=\"পাসওয়ার্ড প্রয়োজন\"", Regex.Match(html, "<input[^>]*name=\"CurrentPassword\"[^>]*>").Value);
+        }
+
+        [Theory]
+        [InlineData(AppRoles.Admin)]
+        [InlineData(AppRoles.Author)]
+        [InlineData(AppRoles.Reader)]
+        public async Task The_account_menu_is_a_button_and_every_link_in_it_opens(int role)
+        {
+            var member = await NewAccount(factory, role);
+            var html = await member.Client.GetStringAsync("/");
+
+            Assert.Matches("<button type=\"button\" class=\"nav-link dropdown-toggle\"", html);
+            foreach (Match link in Regex.Matches(html, "class=\"dropdown-item\" href=\"([^\"]+)\""))
+                Assert.Equal(HttpStatusCode.OK, (await member.Client.GetAsync(link.Groups[1].Value)).StatusCode);
+        }
+
+        [Theory]
+        [InlineData(AppRoles.Reader, "/Member/Profile", "Profile")]
+        [InlineData(AppRoles.Reader, "/Member/ChangePassword", "Change password")]
+        public async Task Account_pages_have_their_own_title_and_stay_out_of_search(int role, string page, string title)
+        {
+            var member = await NewAccount(factory, role);
+
+            var html = await member.Client.GetStringAsync(page);
+
+            Assert.Contains("<title>" + title, html);
+            Assert.Contains("noindex", html);
+        }
+
+        [Fact]
+        public async Task Profile_pages_are_not_kept_by_the_browser()
+        {
+            var reader = await NewAccount(factory);
+
+            Assert.True((await reader.Client.GetAsync("/Member/Profile")).Headers.CacheControl!.NoStore);
+            Assert.True((await reader.Client.GetAsync("/Member/ChangePassword")).Headers.CacheControl!.NoStore);
         }
 
         [Fact]

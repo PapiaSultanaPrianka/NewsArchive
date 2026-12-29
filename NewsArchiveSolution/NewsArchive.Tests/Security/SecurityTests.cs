@@ -1,8 +1,11 @@
 using System.Net;
+using BLL.DTOs;
+using BLL.Interfaces;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Caching.Memory;
 using NewsArchive.Auth;
 using NewsArchive.Content;
+using NewsArchive.Tests.Support;
 
 namespace NewsArchive.Tests.Security
 {
@@ -68,6 +71,28 @@ namespace NewsArchive.Tests.Security
             for (var i = 0; i < LoginThrottle.MaxFailures - 1; i++)
                 Assert.Equal(LoginThrottle.Outcome.Failed, throttle.Attempt("reader@site.test", () => false));
             Assert.False(throttle.IsLocked("reader@site.test"));
+        }
+
+        private static (PasswordChanger Changer, Fake<IAuthService> Auth) Changer()
+        {
+            var (auth, control) = Fake<IAuthService>.Create();
+            control.On("VerifyPassword", a => (string?)a[1] == "Old@Pass1")
+                   .On("ChangePassword", _ => true);
+            return (new PasswordChanger(auth, new LoginThrottle(Cache(), Http("10.0.0.1"))), control);
+        }
+
+        private static ChangePasswordDTO Form(string? current) =>
+            new() { CurrentPassword = current, PasswordHash = "New@Pass1", ConfPassword = "New@Pass1" };
+
+        [Fact]
+        public void Password_change_needs_the_current_password()
+        {
+            var (changer, auth) = Changer();
+
+            Assert.Equal(PasswordChanger.Outcome.WrongCurrentPassword, changer.Change(3, "u@b.test", Form("guess")));
+            Assert.Equal(0, auth.CountOf("ChangePassword"));
+            Assert.Equal(PasswordChanger.Outcome.Changed, changer.Change(3, "u@b.test", Form("Old@Pass1")));
+            Assert.Equal(1, auth.CountOf("ChangePassword"));
         }
 
         [Theory]

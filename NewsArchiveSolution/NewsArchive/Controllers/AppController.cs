@@ -9,6 +9,10 @@ namespace NewsArchive.Controllers
 {
     public abstract class AppController : Controller
     {
+        protected string? CurrentEmail => User.Email();
+
+        protected int? CurrentUserId => User.UserId();
+
         protected string CurrentLanguage => UiLanguage.Current;
 
         protected async Task SignInUserAsync(AuthUserDTO user)

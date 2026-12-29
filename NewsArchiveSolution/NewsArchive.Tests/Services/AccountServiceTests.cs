@@ -60,6 +60,19 @@ namespace NewsArchive.Tests.Services
         }
 
         [Fact]
+        public void The_current_password_is_checked_and_weak_new_ones_are_refused()
+        {
+            Store(PasswordHasher.Hash(Password));
+            data.Users.On("UpdatePasswordHash", _ => true);
+
+            Assert.True(Auth.VerifyPassword(4, Password));
+            Assert.False(Auth.VerifyPassword(4, "Wrong@Pass1"));
+            Assert.False(Auth.VerifyPassword(5, Password));
+            Assert.False(Auth.ChangePassword(4, "short"));
+            Assert.True(Auth.ChangePassword(4, "Brand@New99"));
+        }
+
+        [Fact]
         public void A_new_account_needs_a_known_role_and_stores_only_a_hash()
         {
             data.Users.On("Create", _ => true);
