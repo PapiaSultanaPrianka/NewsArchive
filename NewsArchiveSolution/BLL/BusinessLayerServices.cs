@@ -16,6 +16,7 @@ namespace BLL
             services.AddScoped<IArticleService, ArticleService>();
             services.AddScoped<IArticleLookupService, ArticleLookupService>();
             services.AddScoped<IUserService, UserService>();
+            services.AddScoped<IRoleService, RoleService>();
             services.AddScoped<IAuthService, AuthService>();
             services.AddScoped<IUserStore, AuthService>();
             services.AddScoped<IMediaService, MediaService>();

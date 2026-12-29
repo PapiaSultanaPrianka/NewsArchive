@@ -12,6 +12,7 @@ namespace BLL.Mapping
         public MappingProfile()
         {
             CreateMap<Article, ArticleDTO>().MaxDepth(MaxDepth);
+            CreateMap<Role, RoleDTO>().MaxDepth(MaxDepth);
             CreateMap<User, UserDTO>()
                 .MaxDepth(MaxDepth)
                 .ForMember(d => d.PasswordHash, o => o.Ignore())

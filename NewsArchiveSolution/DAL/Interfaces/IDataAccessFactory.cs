@@ -11,5 +11,7 @@ namespace DAL.Interfaces
         IRepository<Category> GetCategoryRepository();
 
         IUserRepository GetUserRepository();
+
+        IRepository<Role> GetRoleRepository();
     }
 }

@@ -18,6 +18,12 @@
   <data name="Account" xml:space="preserve">
     <value>অ্যাকাউন্ট</value>
   </data>
+  <data name="Actions" xml:space="preserve">
+    <value>কার্যক্রম</value>
+  </data>
+  <data name="Add user" xml:space="preserve">
+    <value>ব্যবহারকারী যোগ করুন</value>
+  </data>
   <data name="Admin" xml:space="preserve">
     <value>অ্যাডমিন</value>
   </data>
@@ -72,8 +78,23 @@
   <data name="Dark" xml:space="preserve">
     <value>ডার্ক</value>
   </data>
+  <data name="Delete" xml:space="preserve">
+    <value>মুছুন</value>
+  </data>
+  <data name="Delete this user?" xml:space="preserve">
+    <value>ব্যবহারকারীকে মুছে ফেলবেন?</value>
+  </data>
+  <data name="Delete user" xml:space="preserve">
+    <value>ব্যবহারকারী মুছুন</value>
+  </data>
   <data name="Do you want to sign out of this browser?" xml:space="preserve">
     <value>এই ব্রাউজার থেকে লগ-আউট করতে চান?</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>সম্পাদনা</value>
+  </data>
+  <data name="Edit user" xml:space="preserve">
+    <value>ব্যবহারকারী সম্পাদনা</value>
   </data>
   <data name="Email" xml:space="preserve">
     <value>ইমেইল</value>
@@ -107,6 +128,9 @@
   </data>
   <data name="Invalid username/email or password" xml:space="preserve">
     <value>ইমেইল বা পাসওয়ার্ড সঠিক নয়</value>
+  </data>
+  <data name="Joined" xml:space="preserve">
+    <value>যোগদান</value>
   </data>
   <data name="Language" xml:space="preserve">
     <value>ভাষা</value>
@@ -177,6 +201,9 @@
   <data name="Passwords do not match" xml:space="preserve">
     <value>দুটি পাসওয়ার্ড মেলেনি</value>
   </data>
+  <data name="Please choose a role" xml:space="preserve">
+    <value>একটি ভূমিকা বেছে নিন</value>
+  </data>
   <data name="Profile" xml:space="preserve">
     <value>প্রোফাইল</value>
   </data>
@@ -194,6 +221,15 @@
   </data>
   <data name="Save changes" xml:space="preserve">
     <value>পরিবর্তন সংরক্ষণ</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>অনুসন্ধান</value>
+  </data>
+  <data name="Search by name or email" xml:space="preserve">
+    <value>নাম বা ইমেইল দিয়ে খুঁজুন</value>
+  </data>
+  <data name="Select a role" xml:space="preserve">
+    <value>ভূমিকা বেছে নিন</value>
   </data>
   <data name="Share on {0}" xml:space="preserve">
     <value>{0}-এ শেয়ার করুন</value>
@@ -249,11 +285,32 @@
   <data name="User created successfully" xml:space="preserve">
     <value>ব্যবহারকারী তৈরি হয়েছে</value>
   </data>
+  <data name="User deleted." xml:space="preserve">
+    <value>ব্যবহারকারী মুছে ফেলা হয়েছে।</value>
+  </data>
+  <data name="User not found" xml:space="preserve">
+    <value>ব্যবহারকারী পাওয়া যায়নি</value>
+  </data>
   <data name="User updated" xml:space="preserve">
     <value>তথ্য হালনাগাদ হয়েছে</value>
   </data>
+  <data name="Users" xml:space="preserve">
+    <value>ব্যবহারকারী</value>
+  </data>
   <data name="We couldn't load this page. Please try again in a moment." xml:space="preserve">
     <value>পাতাটি লোড করা যায়নি। কিছুক্ষণ পর আবার চেষ্টা করুন।</value>
+  </data>
+  <data name="Yes, delete" xml:space="preserve">
+    <value>হ্যাঁ, মুছুন</value>
+  </data>
+  <data name="You" xml:space="preserve">
+    <value>আপনি</value>
+  </data>
+  <data name="You cannot change your own role. Use your profile page instead." xml:space="preserve">
+    <value>নিজের ভূমিকা এখান থেকে বদলানো যায় না। প্রোফাইল পাতা ব্যবহার করুন।</value>
+  </data>
+  <data name="You cannot delete your own account." xml:space="preserve">
+    <value>নিজের অ্যাকাউন্ট নিজে মুছতে পারবেন না।</value>
   </data>
   <data name="Your account does not have permission to open this page." xml:space="preserve">
     <value>এই পাতাটি খোলার অনুমতি আপনার অ্যাকাউন্টে নেই।</value>
@@ -266,6 +323,15 @@
   </data>
   <data name="{0} min read" xml:space="preserve">
     <value>{0} মিনিটে পড়ুন</value>
+  </data>
+  <data name="This user was changed after you opened the form. Check the details and save again." xml:space="preserve">
+    <value>ফর্ম খোলার পর এই ব্যবহারকারীর তথ্য বদলেছে। এখনকার তথ্য দেখে আবার সংরক্ষণ করুন।</value>
+  </data>
+  <data name="This user has written stories and cannot be deleted." xml:space="preserve">
+    <value>এই ব্যবহারকারীর লেখা সংবাদ আছে, তাই মুছে ফেলা যাবে না।</value>
+  </data>
+  <data name="Their saved stories and reading history are deleted too. Users who have written stories cannot be deleted." xml:space="preserve">
+    <value>তাঁর সংরক্ষিত সংবাদ ও পড়ার ইতিহাসও মুছে যাবে। যাঁদের লেখা সংবাদ আছে তাঁদের মুছে ফেলা যায় না।</value>
   </data>
   <data name="Join readers who follow and save the news." xml:space="preserve">
     <value>যাঁরা সংবাদ পড়েন ও সংরক্ষণ করেন, তাঁদের সঙ্গে যোগ দিন।</value>

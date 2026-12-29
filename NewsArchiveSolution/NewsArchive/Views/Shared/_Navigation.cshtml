@@ -5,6 +5,8 @@
     var site = SiteConfig.Value;
     var lang = UiLanguage.Current;
     var isLoggedIn = User.IsSignedIn();
+    var isAdmin = User.RoleId() == AppRoles.Admin;
+    var profileController = isAdmin ? "Admin" : "Member";
     var isHome = Context.Request.Path.Value is null or "" or "/";
 }
 
@@ -80,10 +82,11 @@
                             <i class="bi bi-person-circle"></i> @L["Account"]
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end">
-                            @if (User.RoleId() != AppRoles.Admin)
+                            @if (isAdmin)
                             {
-                                <li><a class="dropdown-item" asp-controller="Member" asp-action="Profile"><i class="bi bi-person me-2"></i>@L["Profile"]</a></li>
+                                <li><a class="dropdown-item" asp-controller="Admin" asp-action="AllUser"><i class="bi bi-people me-2"></i>@L["Users"]</a></li>
                             }
+                            <li><a class="dropdown-item" asp-controller="@profileController" asp-action="Profile"><i class="bi bi-person me-2"></i>@L["Profile"]</a></li>
                             <li>
                                 <form asp-controller="Auth" asp-action="Logout" method="post">
                                     <button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right me-2"></i>@L["Sign out"]</button>

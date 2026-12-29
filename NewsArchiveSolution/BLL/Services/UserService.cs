@@ -31,6 +31,18 @@ namespace BLL.Services
             return mapper.Map<UserDTO?>(repo.GetByEmail(email?.Trim()));
         }
 
+        public List<UserDTO> Search(string? term)
+        {
+            var users = mapper.Map<List<UserDTO>>(repo.Get());
+            if (string.IsNullOrWhiteSpace(term)) return users;
+
+            term = term.Trim().Normalize();
+            return users
+                .Where(u => u.Name.Normalize().Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                            u.Email.Contains(term, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
+
         public Dictionary<int, string> GetNames(IEnumerable<int> ids)
         {
             return repo.GetNames(ids);
@@ -50,9 +62,19 @@ namespace BLL.Services
             });
         }
 
+        public bool Update(int userId, string name, int roleId)
+        {
+            return IsKnownRole(roleId) && repo.Update(userId, name.Trim(), roleId);
+        }
+
         public bool UpdateName(int userId, string name)
         {
             return repo.UpdateName(userId, name.Trim());
+        }
+
+        public bool Delete(int id)
+        {
+            return repo.Delete(id);
         }
     }
 }

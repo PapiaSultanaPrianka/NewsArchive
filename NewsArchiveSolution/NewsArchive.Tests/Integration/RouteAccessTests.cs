@@ -10,6 +10,7 @@ namespace NewsArchive.Tests.Integration
     [Collection("app")]
     public class RouteAccessTests
     {
+        private const string Admins = "1";
         private const string Members = "2,3";
         private readonly AppFactory factory;
 
@@ -20,6 +21,18 @@ namespace NewsArchive.Tests.Integration
 
         private static readonly (string Method, string Path, string Allowed)[] Routes =
         {
+            ("GET", "/Admin/AllUser", Admins),
+            ("POST", "/Admin/AllUser", Admins),
+            ("GET", "/Admin/Create", Admins),
+            ("POST", "/Admin/Create", Admins),
+            ("GET", "/Admin/Edit/987654321", Admins),
+            ("POST", "/Admin/Edit", Admins),
+            ("GET", "/Admin/Delete/987654321", Admins),
+            ("POST", "/Admin/Delete/987654321", Admins),
+            ("GET", "/Admin/Profile", Admins),
+            ("POST", "/Admin/Profile", Admins),
+            ("GET", "/Admin/ChangePassword", Admins),
+            ("POST", "/Admin/ChangePassword", Admins),
             ("GET", "/Member/Profile", Members),
             ("POST", "/Member/Profile", Members),
             ("GET", "/Member/ChangePassword", Members),

@@ -6,7 +6,11 @@ namespace DAL.Interfaces
     {
         bool Create(User user);
 
+        bool Update(int userId, string name, int roleId);
+
         bool UpdateName(int userId, string name);
+
+        bool Delete(int id);
 
         User? GetByEmail(string? email);
 

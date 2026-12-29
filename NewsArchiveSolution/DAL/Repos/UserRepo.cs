@@ -1,6 +1,7 @@
 using DAL.EF;
 using DAL.EF.Tables;
 using DAL.Interfaces;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
 namespace DAL.Repos
@@ -30,11 +31,48 @@ namespace DAL.Repos
             }
         }
 
+        public bool Update(int userId, string name, int roleId)
+        {
+            using var transaction = db.Database.BeginTransaction();
+            if (roleId != RoleIds.Admin && IsLastAdmin(userId)) return false;
+
+            var updated = db.Users
+                .Where(u => u.UserId == userId)
+                .ExecuteUpdate(s => s.SetProperty(u => u.Name, name).SetProperty(u => u.RoleId, roleId)) > 0;
+            transaction.Commit();
+            return updated;
+        }
+
+        private bool IsLastAdmin(int userId)
+        {
+            var admins = db.Database
+                .SqlQuery<int>($"SELECT UserId AS Value FROM Users WITH (UPDLOCK) WHERE RoleId = {RoleIds.Admin}")
+                .ToList();
+            return admins.Count == 1 && admins[0] == userId;
+        }
+
         public bool UpdateName(int userId, string name)
         {
             return db.Users
                 .Where(u => u.UserId == userId)
                 .ExecuteUpdate(s => s.SetProperty(u => u.Name, name)) > 0;
+        }
+
+        public bool Delete(int id)
+        {
+            using var transaction = db.Database.BeginTransaction();
+            if (IsLastAdmin(id)) return false;
+
+            try
+            {
+                var deleted = db.Users.Where(u => u.UserId == id).ExecuteDelete() > 0;
+                transaction.Commit();
+                return deleted;
+            }
+            catch (SqlException ex) when (DbErrors.IsStillReferenced(ex))
+            {
+                return false;
+            }
         }
 
         public bool UpdatePasswordHash(int userId, string passwordHash)

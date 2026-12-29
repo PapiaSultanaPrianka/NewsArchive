@@ -1,6 +1,6 @@
 # The Meridian Newsfolio
 
-The starting structure of a news site built with ASP.NET Core MVC on .NET 10, Entity Framework Core and SQL Server, in three layers. It holds the project setup, the database model, the site layout in English and Bangla, the story list, the story pages, registration and sign-in, and the profile page with password change.
+The starting structure of a news site built with ASP.NET Core MVC on .NET 10, Entity Framework Core and SQL Server, in three layers. It holds the project setup, the database model, the site layout in English and Bangla, the story list, the story pages, registration and sign-in, the profile page with password change, and user management for admins.
 
 ## Structure
 

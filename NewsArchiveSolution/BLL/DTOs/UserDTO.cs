@@ -39,5 +39,7 @@ namespace BLL.DTOs
         public string? AvatarPath { get; set; }
 
         public DateTime CreatedAt { get; set; }
+
+        public string Version => PasswordHasher.Stamp($"{RoleId}|{Name}");
     }
 }

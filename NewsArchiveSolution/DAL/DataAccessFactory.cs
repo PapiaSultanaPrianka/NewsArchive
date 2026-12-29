@@ -21,5 +21,7 @@ namespace DAL
         public IRepository<Category> GetCategoryRepository() => new Repository<Category>(db);
 
         public IUserRepository GetUserRepository() => new UserRepo(db);
+
+        public IRepository<Role> GetRoleRepository() => new Repository<Role>(db);
     }
 }

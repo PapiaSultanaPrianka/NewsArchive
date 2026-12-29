@@ -291,6 +291,7 @@ namespace NewsArchive.Tests.Integration
 
         [Theory]
         [InlineData("/Member/Profile", AppRoles.Author, AppRoles.Reader)]
+        [InlineData("/Admin/Profile", AppRoles.Admin, AppRoles.Reader)]
         public async Task Saving_a_name_never_brings_back_an_old_role(string page, int oldRole, int newRole)
         {
             using var app = factory.WithWebHostBuilder(b => b.ConfigureTestServices(services => services.AddScoped(provider =>
@@ -380,6 +381,8 @@ namespace NewsArchive.Tests.Integration
         [Theory]
         [InlineData(AppRoles.Reader, "/Member/Profile", "Profile")]
         [InlineData(AppRoles.Reader, "/Member/ChangePassword", "Change password")]
+        [InlineData(AppRoles.Admin, "/Admin/Profile", "Profile")]
+        [InlineData(AppRoles.Admin, "/Admin/ChangePassword", "Change password")]
         public async Task Account_pages_have_their_own_title_and_stay_out_of_search(int role, string page, string title)
         {
             var member = await NewAccount(factory, role);
@@ -397,6 +400,189 @@ namespace NewsArchive.Tests.Integration
 
             Assert.True((await reader.Client.GetAsync("/Member/Profile")).Headers.CacheControl!.NoStore);
             Assert.True((await reader.Client.GetAsync("/Member/ChangePassword")).Headers.CacheControl!.NoStore);
+        }
+
+        [Fact]
+        public async Task An_admin_changes_their_own_name_and_password()
+        {
+            var admin = await NewAccount(factory, AppRoles.Admin);
+
+            await Post(admin.Client, "/Admin/Profile", new() { ["Name"] = "R" });
+            Assert.DoesNotContain("value=\"R\"", await admin.Client.GetStringAsync("/Admin/Profile"));
+            await Post(admin.Client, "/Admin/Profile", new() { ["Name"] = "Renamed Admin", ["RoleId"] = AppRoles.Reader.ToString() });
+            Assert.Contains("Renamed Admin", await admin.Client.GetStringAsync("/Admin/Profile"));
+            Assert.Equal(AppRoles.Admin, (int)AppFactory.Scalar("SELECT RoleId FROM Users WHERE UserId = @id", ("@id", admin.UserId))!);
+
+            Task<HttpResponseMessage> Change(string current) => Post(admin.Client, "/Admin/ChangePassword", new() { ["CurrentPassword"] = current, ["PasswordHash"] = "Brand@New99", ["ConfPassword"] = "Brand@New99" });
+            Assert.Contains("Your current password is not correct.", await (await Change("Wrong@Pass1")).Content.ReadAsStringAsync());
+            Assert.Contains("/Admin/Profile", (await Change(Password)).Headers.Location!.OriginalString);
+
+            Assert.Equal(HttpStatusCode.OK, (await admin.Client.GetAsync("/Admin/AllUser")).StatusCode);
+            Assert.Equal(HttpStatusCode.OK, (await SignIn(Client(factory), admin.Email)).StatusCode);
+            Assert.Equal(HttpStatusCode.Redirect, (await SignIn(Client(factory), admin.Email, "Brand@New99")).StatusCode);
+        }
+
+        [Fact]
+        public async Task An_admin_adds_edits_finds_and_deletes_users()
+        {
+            var admin = await NewAccount(factory, AppRoles.Admin);
+            var email = NewEmail("staff");
+            var added = await Post(admin.Client, "/Admin/Create", new()
+            {
+                ["Name"] = "New Staff",
+                ["Email"] = email,
+                ["PasswordHash"] = Password,
+                ["ConfPassword"] = Password,
+                ["RoleId"] = AppRoles.Reader.ToString()
+            });
+            Assert.Contains("/Admin/AllUser", added.Headers.Location!.OriginalString);
+            var id = UserId(email);
+            var staff = Client(factory);
+            await SignIn(staff, email);
+
+            await Post(admin.Client, "/Admin/Edit", new() { ["UserId"] = id.ToString(), ["Name"] = "Staff Author", ["RoleId"] = AppRoles.Author.ToString() });
+            Assert.Equal(AppRoles.Author, (int)AppFactory.Scalar("SELECT RoleId FROM Users WHERE UserId = @id", ("@id", id))!);
+            Assert.Contains("/Auth/Login", (await staff.GetAsync("/Member/Profile")).Headers.Location!.OriginalString);
+
+            var found = await (await Post(admin.Client, "/Admin/AllUser", new() { ["searchTerm"] = email })).Content.ReadAsStringAsync();
+            Assert.Contains("Staff Author", found);
+            Assert.DoesNotContain(admin.Email, found);
+
+            Assert.Contains(email, await admin.Client.GetStringAsync($"/Admin/Delete/{id}"));
+            await Post(admin.Client, $"/Admin/Delete/{id}", new() { ["Decision"] = "Yes" });
+            Assert.Equal(0, (int)AppFactory.Scalar("SELECT COUNT(*) FROM Users WHERE UserId = @id", ("@id", id))!);
+        }
+
+        [Fact]
+        public async Task An_admin_cannot_add_a_user_with_a_taken_email_or_bad_values()
+        {
+            var admin = await NewAccount(factory, AppRoles.Admin);
+            var local = Guid.NewGuid().ToString("N");
+            var taken = "k" + local + "@example.test";
+            await Register(Client(factory), taken);
+            var before = (int)AppFactory.Scalar("SELECT COUNT(*) FROM Users")!;
+
+            foreach (var (email, password, role) in new[]
+            {
+                (taken.ToUpperInvariant(), Password, "2"), ("\uFF4B" + local + "@example.test", Password, "2"), (new string('e', 150) + "@example.test", Password, "2"),
+                (NewEmail(), "short1", "2"), (NewEmail(), "onlyletters", "2"), (NewEmail(), Password, "9"), (NewEmail(), Password, "0"), (NewEmail(), Password, "-1"), (NewEmail(), Password, "x")
+            })
+                Assert.Equal(HttpStatusCode.OK, (await Post(admin.Client, "/Admin/Create", new() { ["Name"] = "New Staff", ["Email"] = email, ["PasswordHash"] = password, ["ConfPassword"] = password, ["RoleId"] = role })).StatusCode);
+
+            Assert.Equal(before, (int)AppFactory.Scalar("SELECT COUNT(*) FROM Users")!);
+        }
+
+        [Fact]
+        public async Task An_old_edit_form_does_not_undo_a_newer_change()
+        {
+            var admin = await NewAccount(factory, AppRoles.Admin);
+            var author = await NewAccount(factory, AppRoles.Author);
+            string Version(string html) => Regex.Match(html, "name=\"version\" value=\"([^\"]*)\"").Groups[1].Value;
+            Task<HttpResponseMessage> Save(string version) => Post(admin.Client, "/Admin/Edit", new() { ["UserId"] = author.UserId.ToString(), ["Name"] = "Renamed", ["RoleId"] = AppRoles.Author.ToString(), ["version"] = version });
+            int Role() => (int)AppFactory.Scalar("SELECT RoleId FROM Users WHERE UserId = @id", ("@id", author.UserId))!;
+
+            var version = Version(await admin.Client.GetStringAsync($"/Admin/Edit/{author.UserId}"));
+            AppFactory.Execute("UPDATE Users SET RoleId = 2 WHERE UserId = @id", ("@id", author.UserId));
+
+            var html = await (await Save(version)).Content.ReadAsStringAsync();
+            Assert.Equal(AppRoles.Reader, Role());
+            Assert.Contains("This user was changed after you opened the form.", html);
+            Assert.Contains("value=\"Test User\"", html);
+
+            Assert.Equal(HttpStatusCode.Redirect, (await Save(Version(html))).StatusCode);
+            Assert.Equal(AppRoles.Author, Role());
+        }
+
+        [Fact]
+        public async Task Editing_with_an_unknown_role_shows_why_it_failed()
+        {
+            var admin = await NewAccount(factory, AppRoles.Admin);
+            var reader = await NewAccount(factory);
+
+            var html = await (await Post(admin.Client, "/Admin/Edit", new() { ["UserId"] = reader.UserId.ToString(), ["Name"] = "Renamed", ["RoleId"] = "9" })).Content.ReadAsStringAsync();
+
+            Assert.Contains("Please choose a role", html);
+        }
+
+        [Fact]
+        public async Task Deleting_a_user_who_is_already_gone_says_so()
+        {
+            var admin = await NewAccount(factory, AppRoles.Admin);
+
+            await Post(admin.Client, "/Admin/Delete/987654321", new() { ["Decision"] = "Yes" });
+
+            Assert.Contains("User not found", await admin.Client.GetStringAsync("/Admin/AllUser"));
+        }
+
+        [Fact]
+        public async Task A_deleted_user_is_signed_out_and_user_pages_never_show_a_password_hash()
+        {
+            var admin = await NewAccount(factory, AppRoles.Admin);
+            var reader = await NewAccount(factory);
+
+            foreach (var page in new[] { "/Admin/AllUser", $"/Admin/Edit/{reader.UserId}", $"/Admin/Delete/{reader.UserId}" })
+                Assert.DoesNotContain("PBKDF2", await admin.Client.GetStringAsync(page));
+            await Post(admin.Client, $"/Admin/Delete/{reader.UserId}", new() { ["Decision"] = "Yes" });
+
+            Assert.Contains("/Auth/Login", (await reader.Client.GetAsync("/Member/Profile")).Headers.Location!.OriginalString);
+        }
+
+        [Fact]
+        public async Task The_last_admin_stays_even_when_two_admins_demote_each_other_at_once()
+        {
+            var first = (await NewAccount(factory, AppRoles.Admin)).UserId;
+            var second = (await NewAccount(factory, AppRoles.Admin)).UserId;
+            AppFactory.Execute("UPDATE Users SET RoleId = 2 WHERE RoleId = 1");
+            T With<T>(Func<IUserService, T> action)
+            {
+                using var scope = factory.Services.CreateScope();
+                return action(scope.ServiceProvider.GetRequiredService<IUserService>());
+            }
+            int Admins() => (int)AppFactory.Scalar("SELECT COUNT(*) FROM Users WHERE RoleId = 1")!;
+
+            for (var round = 0; round < 20; round++)
+            {
+                AppFactory.Execute("UPDATE Users SET RoleId = 1 WHERE UserId IN (@a, @b)", ("@a", first), ("@b", second));
+                using var start = new Barrier(2);
+                await Task.WhenAll(new[] { first, second }.Select(id => Task.Run(() => With(users =>
+                {
+                    start.SignalAndWait();
+                    return users.Update(id, "Admin", AppRoles.Reader);
+                }))));
+                Assert.Equal(1, Admins());
+            }
+
+            var last = (int)AppFactory.Scalar("SELECT UserId FROM Users WHERE RoleId = 1")!;
+            Assert.False(With(users => users.Delete(last)));
+            Assert.True(With(users => users.Update(last, "Still Admin", AppRoles.Admin)));
+            Assert.Equal(1, Admins());
+        }
+
+        [Fact]
+        public async Task An_admin_cannot_change_or_delete_their_own_account_on_the_users_page()
+        {
+            var admin = await NewAccount(factory, AppRoles.Admin);
+
+            await Post(admin.Client, "/Admin/Edit", new() { ["UserId"] = admin.UserId.ToString(), ["Name"] = "Demoted", ["RoleId"] = AppRoles.Reader.ToString() });
+            await Post(admin.Client, $"/Admin/Delete/{admin.UserId}", new() { ["Decision"] = "Yes" });
+
+            Assert.Equal(AppRoles.Admin, (int)AppFactory.Scalar("SELECT RoleId FROM Users WHERE UserId = @id", ("@id", admin.UserId))!);
+        }
+
+        [Fact]
+        public async Task Deleting_a_user_removes_saved_stories_and_history_but_never_a_story_author()
+        {
+            var author = await NewAccount(factory, AppRoles.Author);
+            var story = Story("Kept story", authorId: author.UserId);
+            var reader = await NewAccount(factory);
+            AppFactory.Execute("INSERT INTO Bookmarks (UserId, ArticleId, CreatedAt) VALUES (@u, @a, GETDATE()); INSERT INTO ReadingHistory (UserId, ArticleId, LastReadAt, ReadCount) VALUES (@u, @a, GETDATE(), 1)", ("@u", reader.UserId), ("@a", story));
+            using var scope = factory.Services.CreateScope();
+            var users = scope.ServiceProvider.GetRequiredService<IUserService>();
+
+            Assert.False(users.Delete(author.UserId));
+            Assert.True(users.Delete(reader.UserId));
+
+            Assert.Equal(0, (int)AppFactory.Scalar("SELECT (SELECT COUNT(*) FROM Bookmarks WHERE UserId = @id) + (SELECT COUNT(*) FROM ReadingHistory WHERE UserId = @id)", ("@id", reader.UserId))!);
         }
 
         [Fact]

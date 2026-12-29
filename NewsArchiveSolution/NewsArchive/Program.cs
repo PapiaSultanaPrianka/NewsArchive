@@ -174,7 +174,8 @@ app.Use(async (context, next) =>
     headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=(), usb=()";
     headers["Cross-Origin-Opener-Policy"] = "same-origin";
     headers["Content-Security-Policy"] = contentSecurityPolicy;
-    if (context.Request.Path.StartsWithSegments("/Auth") || context.Request.Path.StartsWithSegments("/Member"))
+    if (context.Request.Path.StartsWithSegments("/Auth") ||
+        context.Request.Path.StartsWithSegments("/Admin") || context.Request.Path.StartsWithSegments("/Member"))
         headers.CacheControl = "no-store";
     await next();
 });

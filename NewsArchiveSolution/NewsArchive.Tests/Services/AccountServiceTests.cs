@@ -75,11 +75,13 @@ namespace NewsArchive.Tests.Services
         [Fact]
         public void A_new_account_needs_a_known_role_and_stores_only_a_hash()
         {
-            data.Users.On("Create", _ => true);
+            data.Users.On("Create", _ => true).On("Update", _ => true);
             UserDTO Form(int role) => new() { Name = " Nadia ", Email = " n@site.test ", PasswordHash = Password, RoleId = role };
 
             Assert.False(Users.Create(Form(9)));
             Assert.True(Users.Create(Form(AppRoles.Reader)));
+            Assert.False(Users.Update(4, "Nadia", 9));
+            Assert.True(Users.Update(4, "Nadia", AppRoles.Author));
 
             var saved = (User)Assert.Single(data.Users.Calls, c => c.Method == "Create").Args[0]!;
             Assert.Equal("Nadia", saved.Name);
@@ -93,6 +95,19 @@ namespace NewsArchive.Tests.Services
             Store(PasswordHasher.Hash(Password));
 
             Assert.Null(Users.Get(4)!.PasswordHash);
+        }
+
+        [Fact]
+        public void Search_finds_a_bangla_name_in_either_spelling()
+        {
+            const string oneLetter = "নাদি\u09DFা";
+            const string twoLetters = "নাদি\u09AF\u09BCা";
+            data.Users.On("Get", _ => new List<User> { new() { UserId = 1, Name = oneLetter, Email = "a@site.test" }, new() { UserId = 2, Name = twoLetters, Email = "b@site.test" }, new() { UserId = 3, Name = "Rahim", Email = "c@site.test" } });
+
+            Assert.Equal(2, Users.Search(oneLetter).Count);
+            Assert.Equal(2, Users.Search(" " + twoLetters + " ").Count);
+            Assert.Equal(3, Assert.Single(Users.Search("RAHIM")).UserId);
+            Assert.Equal(3, Users.Search(" ").Count);
         }
     }
 }
